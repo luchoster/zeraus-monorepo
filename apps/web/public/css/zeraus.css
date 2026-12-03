@@ -236,25 +236,55 @@ html[color-scheme="light"] .mxd-logo .zr-logo-img {
   flex-wrap: wrap;
   width: 100%;
 }
-.footer-nav__link {
-  display: block;
+/* Letter-ticker hover, same as the main nav. Caption height comes from
+   the first text block (not a fixed rem) so glyphs are not clipped;
+   the duplicate block is taken out of flow underneath for the slide. */
+.footer-nav__link,
+.footer-nav__link.btn-anim {
+  display: inline-block;
   max-width: 100%;
-  width: 100%;
+  width: auto;
   height: auto;
+  vertical-align: top;
   white-space: normal;
   overflow: visible;
   overflow-wrap: break-word;
   word-break: normal;
   line-height: 1.2;
-  padding: 0.12em 0;
+  padding: 0;
 }
-
-.footer-nav__link.btn-anim .btn-caption,
-.footer-nav__link .btn-caption {
+.footer-nav__link.btn-anim .btn-caption {
+  position: relative;
   display: block !important;
   height: auto !important;
-  overflow: visible;
-  line-height: inherit;
+  overflow: hidden;
+  line-height: 1.2;
+}
+.footer-nav__link.btn-anim .btn-anim__block:last-child {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+}
+/* Slide the whole label so wrapped lines stay together; keep letter
+   delays from Rayo but cancel the per-letter translate to avoid a
+   double move. */
+.footer-nav__link.btn-anim .btn-anim__block {
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.024, 1);
+}
+.footer-nav__link.btn-anim:hover .btn-anim__block,
+.footer-nav__link.btn-anim.play .btn-anim__block {
+  transform: translateY(-100%);
+}
+.footer-nav__link.btn-anim:hover .btn-anim__letter,
+.footer-nav__link.btn-anim.play .btn-anim__letter {
+  transform: none;
+}
+
+/* Partner logo cards: keep the dark-scheme tint in both themes so
+   light/white marks stay visible on a consistent background. */
+.marquee__item.item-partners::before {
+  background-color: var(--base-tint--dark);
 }
 
 

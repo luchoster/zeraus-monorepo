@@ -1,57 +1,63 @@
 "use client";
 import React, { useEffect, useState } from "react";
 
-export default function ThemeSwitcherButton({}) {
+export default function ThemeSwitcherButton({
+  defaultTheme = "dark",
+}: {
+  defaultTheme?: "light" | "dark";
+}) {
   const [showSwitcher, setShowSwitcher] = useState(false);
-  const [colorScheme, setColorScheme] = useState<"light" | "dark">(() => {
-    if (typeof window !== "undefined") {
-      return (
-        (localStorage.getItem("color-scheme") as "light" | "dark") || "light"
-      );
-    }
-    return "light";
-  });
-  useEffect(() => {
-    setShowSwitcher(true);
-  }, []);
+  const [colorScheme, setColorScheme] = useState<"light" | "dark">(defaultTheme);
 
   useEffect(() => {
-    // Only set if not already set to the same value
-    const currentScheme = document.documentElement.getAttribute("color-scheme");
-    if (currentScheme !== colorScheme) {
+    const stored = localStorage.getItem("color-scheme");
+    if (stored === "light" || stored === "dark") {
+      setColorScheme(stored);
+    } else {
+      setColorScheme(defaultTheme);
+    }
+    setShowSwitcher(true);
+  }, [defaultTheme]);
+
+  useEffect(() => {
+    if (!showSwitcher) return;
+    const current = document.documentElement.getAttribute("color-scheme");
+    if (current !== colorScheme) {
       document.documentElement.setAttribute("color-scheme", colorScheme);
     }
-    if (localStorage.getItem("color-scheme") !== colorScheme) {
-      localStorage.setItem("color-scheme", colorScheme);
-    }
-  }, [colorScheme]);
+  }, [colorScheme, showSwitcher]);
 
   const handleColorSwitch = () => {
-    setColorScheme((prev) => (prev === "light" ? "dark" : "light"));
+    setColorScheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      try {
+        localStorage.setItem("color-scheme", next);
+      } catch {
+        /* ignore quota / private mode */
+      }
+      return next;
+    });
   };
+
+  if (!showSwitcher) return null;
+
   return (
-    <>
-      {showSwitcher ? (
-        <button
-          id="color-switcher"
-          className="mxd-color-switcher"
-          type="button"
-          role="switch"
-          aria-label="light/dark mode"
-          aria-checked={colorScheme === "dark"}
-          onClick={handleColorSwitch}
-        >
-          <i
-            className={
-              colorScheme === "dark"
-                ? "ph-bold ph-sun-horizon"
-                : "ph-bold ph-moon-stars "
-            }
-          />
-        </button>
-      ) : (
-        ""
-      )}{" "}
-    </>
+    <button
+      id="color-switcher"
+      className="mxd-color-switcher"
+      type="button"
+      role="switch"
+      aria-label="light/dark mode"
+      aria-checked={colorScheme === "dark"}
+      onClick={handleColorSwitch}
+    >
+      <i
+        className={
+          colorScheme === "dark"
+            ? "ph-bold ph-sun-horizon"
+            : "ph-bold ph-moon-stars "
+        }
+      />
+    </button>
   );
 }

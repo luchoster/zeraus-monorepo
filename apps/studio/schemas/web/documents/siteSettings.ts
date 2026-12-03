@@ -16,6 +16,9 @@ export const siteSettings = defineType({
     { name: 'seo', title: 'SEO & analytics' },
     { name: 'legacy', title: 'Legacy (v2)' },
   ],
+  fieldsets: [
+    { name: 'theme', title: 'Theme', options: { columns: 1 } },
+  ],
   fields: [
     // ── General ─────────────────────────────────────────────
     defineField({ name: 'title', title: 'Site name', type: 'string', group: 'general', initialValue: 'ZERAus', validation: (rule) => rule.required() }),
@@ -30,11 +33,32 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'defaultColorScheme',
-      title: 'Default colour scheme',
+      title: 'Default colour scheme (legacy)',
       type: 'string',
-      group: 'general',
+      group: 'legacy',
+      hidden: true,
       options: { list: [{ title: 'Dark', value: 'dark' }, { title: 'Light', value: 'light' }], layout: 'radio', direction: 'horizontal' },
       initialValue: 'dark',
+      description: 'Replaced by Theme → Default mode.',
+    }),
+    defineField({
+      name: 'showThemeToggle',
+      title: 'Show light/dark toggle in menu',
+      type: 'boolean',
+      group: 'header',
+      fieldset: 'theme',
+      initialValue: true,
+      description: 'When off, the site always uses the default mode below.',
+    }),
+    defineField({
+      name: 'defaultTheme',
+      title: 'Default mode',
+      type: 'string',
+      group: 'header',
+      fieldset: 'theme',
+      options: { list: [{ title: 'Dark', value: 'dark' }, { title: 'Light', value: 'light' }], layout: 'radio', direction: 'horizontal' },
+      initialValue: 'dark',
+      description: 'Used for first-time visitors. If the toggle is hidden, everyone sees this mode.',
     }),
 
     // ── Brand ───────────────────────────────────────────────

@@ -118,7 +118,7 @@ const SEO = /* groq */ `seo{ metaTitle, metaDescription, keywords, noIndex, ogIm
 /* ── Queries ───────────────────────────────────────────────────────── */
 
 export const SITE_SETTINGS_QUERY = defineQuery(/* groq */ `*[_id == "siteSettings"][0]{
-  title, tagline, siteUrl, wordmark, contactEmail, phone, address, defaultColorScheme, copyright,
+  title, tagline, siteUrl, wordmark, contactEmail, phone, address, defaultColorScheme, defaultTheme, showThemeToggle, copyright,
   logo ${IMAGE}, logoLight ${IMAGE},
   socialLinks[]{ _key, platform, label, url },
   headerCta ${LINK},

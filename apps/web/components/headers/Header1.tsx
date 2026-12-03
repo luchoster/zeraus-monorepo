@@ -11,7 +11,15 @@ export type HeaderCta = {
   target?: string;
 } | null;
 
-export default function Header1({ headerCta = null }: { headerCta?: HeaderCta }) {
+export default function Header1({
+  headerCta = null,
+  showThemeToggle = true,
+  defaultTheme = "dark",
+}: {
+  headerCta?: HeaderCta;
+  showThemeToggle?: boolean;
+  defaultTheme?: "light" | "dark";
+}) {
   const [isHidden, setIsHidden] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
@@ -44,7 +52,7 @@ export default function Header1({ headerCta = null }: { headerCta?: HeaderCta })
       </div>
       {/* header controls */}
       <div className="mxd-header__controls loading__fade">
-        <ThemeSwitcherButton />
+        {showThemeToggle ? <ThemeSwitcherButton defaultTheme={defaultTheme} /> : null}
 
         <AnimatedButton
           text={ctaLabel}

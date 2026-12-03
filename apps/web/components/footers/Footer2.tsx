@@ -1,4 +1,3 @@
-import Link from "next/link";
 import AnimatedButton from "../animation/AnimatedButton";
 import { linkTarget, resolveHref, type QueriedLink } from "@/lib/links";
 
@@ -80,23 +79,13 @@ function FooterNavLink({ item }: { item: FooterLink }) {
   if (!href) return null;
   const label = item.label || "Link";
   const target = linkTarget(item);
-  const className = "footer-nav__link";
-  if (href.startsWith("/") && !target) {
-    return (
-      <Link href={href} className={className}>
-        {label}
-      </Link>
-    );
-  }
   return (
-    <a
+    <AnimatedButton
       href={href}
-      className={className}
+      text={label}
       target={target}
-      rel={target === "_blank" ? "noopener noreferrer" : undefined}
-    >
-      {label}
-    </a>
+      className="footer-nav__link btn-anim"
+    />
   );
 }
 

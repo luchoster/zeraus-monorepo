@@ -66,6 +66,14 @@ export default async function SiteChrome({ children }: { children: React.ReactNo
       menuPromo={menuPromo}
       copyright={settings?.copyright ?? null}
       wordmark={settings?.wordmark ?? settings?.title ?? null}
+      showThemeToggle={settings?.showThemeToggle !== false}
+      defaultTheme={
+        settings?.defaultTheme === "light" || settings?.defaultTheme === "dark"
+          ? settings.defaultTheme
+          : settings?.defaultColorScheme === "light"
+            ? "light"
+            : "dark"
+      }
     >
       {children}
     </ClientLayout>

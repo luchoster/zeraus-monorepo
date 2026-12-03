@@ -15,6 +15,8 @@ interface ClientLayoutProps {
   menuPromo?: MenuPromo | null;
   copyright?: string | null;
   wordmark?: string | null;
+  showThemeToggle?: boolean;
+  defaultTheme?: "light" | "dark";
 }
 
 export default function ClientLayout({
@@ -24,11 +26,13 @@ export default function ClientLayout({
   menuPromo = null,
   copyright = null,
   wordmark = null,
+  showThemeToggle = true,
+  defaultTheme = "dark",
 }: ClientLayoutProps) {
   return (
     <>
       <MobileMenu menuItems={menuItems} menuPromo={menuPromo} copyright={copyright} wordmark={wordmark} />
-      <Header1 headerCta={headerCta} />
+      <Header1 headerCta={headerCta} showThemeToggle={showThemeToggle} defaultTheme={defaultTheme} />
       {children}
       <InitScroll />
       <ScrollTop />

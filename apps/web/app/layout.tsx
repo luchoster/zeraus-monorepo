@@ -2,7 +2,8 @@ import "../public/css/styles.css";
 import "../public/css/zeraus.css";
 import SiteChrome from "@/components/layout/SiteChrome";
 import SiteFooter from "@/components/footers/SiteFooter";
-import { SanityLive } from "@/sanity/live";
+import { SanityLive, sanityFetch } from "@/sanity/live";
+import { SITE_SETTINGS_QUERY } from "@/sanity/queries";
 import type { Metadata, Viewport } from "next";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://zera.us";
@@ -39,25 +40,32 @@ export const viewport: Viewport = {
   themeColor: "#191919",
 };
 
-// zera.us is a dark brand: default to dark, still honour a visitor's explicit choice.
-const setColorSchemeScript = `
-(function() {
-  try {
-    var scheme = localStorage.getItem('color-scheme') || 'dark';
-    document.documentElement.setAttribute('color-scheme', scheme);
-  } catch(e) {}
-})();
-`;
+function themeBootScript(defaultTheme: "light" | "dark", showToggle: boolean) {
+  const def = JSON.stringify(defaultTheme);
+  if (showToggle) {
+    return `(function(){try{var d=${def};var s=localStorage.getItem("color-scheme");var scheme=(s==="light"||s==="dark")?s:d;document.documentElement.setAttribute("color-scheme",scheme);}catch(e){document.documentElement.setAttribute("color-scheme",${def});}})();`;
+  }
+  return `(function(){document.documentElement.setAttribute("color-scheme",${def});})();`;
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { data: settings } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
+  const defaultTheme: "light" | "dark" =
+    settings?.defaultTheme === "light" || settings?.defaultTheme === "dark"
+      ? settings.defaultTheme
+      : settings?.defaultColorScheme === "light"
+        ? "light"
+        : "dark";
+  const showThemeToggle = settings?.showThemeToggle !== false;
+
   return (
-    <html suppressHydrationWarning lang="en" className="no-touch">
+    <html suppressHydrationWarning lang="en" className="no-touch" {...{ "color-scheme": defaultTheme }}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: setColorSchemeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript(defaultTheme, showThemeToggle) }} />
       </head>
       <body>
         <SiteChrome>

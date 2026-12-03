@@ -23,6 +23,8 @@ export type ContactFormData = {
   name: string;
   email: string;
   message: string;
+  company?: string;
+  phone?: string;
 };
 
 export async function saveContactSubmission(data: ContactFormData) {
@@ -30,12 +32,15 @@ export async function saveContactSubmission(data: ContactFormData) {
   if (!client) {
     throw new Error("SANITY_API_WRITE_TOKEN is not set");
   }
+  const contactFormData: ContactFormData = {
+    name: data.name,
+    email: data.email,
+    message: data.message,
+  };
+  if (data.company) contactFormData.company = data.company;
+  if (data.phone) contactFormData.phone = data.phone;
   return client.create({
     _type: "contactForm",
-    contactFormData: {
-      name: data.name,
-      email: data.email,
-      message: data.message,
-    },
+    contactFormData,
   });
 }

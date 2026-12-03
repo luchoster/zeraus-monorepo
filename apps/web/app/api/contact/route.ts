@@ -119,7 +119,13 @@ export async function POST(req: Request) {
   // Save first (Leads / contactForm), then email. Honeypot hits never reach here; the token is not stored.
   // Company and phone are not on the contactForm schema, so they go in the email only.
   try {
-    await saveContactSubmission({ name, email, message });
+    await saveContactSubmission({
+      name,
+      email,
+      message,
+      ...(company ? { company } : {}),
+      ...(phone ? { phone } : {}),
+    });
   } catch (err) {
     console.error("[contact] sanity create failed", err instanceof Error ? err.message : err);
   }

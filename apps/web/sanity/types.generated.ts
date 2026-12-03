@@ -370,6 +370,8 @@ export type ContactFormData = {
   _type: "contactFormData";
   email?: string;
   name?: string;
+  company?: string;
+  phone?: string;
   message?: string;
 };
 

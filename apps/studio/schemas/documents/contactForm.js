@@ -13,7 +13,13 @@ export default {
   preview: {
     select: {
       title: 'contactFormData.name',
-      subtitle: 'contactFormData.email'
-    }
+      email: 'contactFormData.email',
+      company: 'contactFormData.company',
+      phone: 'contactFormData.phone',
+    },
+    prepare({ title, email, company, phone }) {
+      const subtitle = [company, email, phone].filter(Boolean).join(' · ')
+      return { title: title || 'Contact form', subtitle }
+    },
   }
 }

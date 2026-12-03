@@ -46,6 +46,16 @@ const Submissions = () => {
                   <p>
                     Email: <small>{entry.email}</small>
                   </p>
+                  {entry.company ? (
+                    <p>
+                      Company: <small>{entry.company}</small>
+                    </p>
+                  ) : null}
+                  {entry.phone ? (
+                    <p>
+                      Phone: <small>{entry.phone}</small>
+                    </p>
+                  ) : null}
                   <p>Message: {entry.message}</p>
                 </section>
               </li>

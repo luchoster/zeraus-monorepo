@@ -14,6 +14,16 @@ export default {
       title: 'Name',
     },
     {
+      name: 'company',
+      type: 'string',
+      title: 'Company',
+    },
+    {
+      name: 'phone',
+      type: 'string',
+      title: 'Phone',
+    },
+    {
       name: 'message',
       type: 'text',
       title: 'Message',

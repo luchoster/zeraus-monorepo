@@ -40,7 +40,7 @@ export type ImageProps = {
 export function imageProps(
   image: QueriedImage,
   width = 1200,
-  opts: { aspect?: number; alt?: string } = {},
+  opts: { aspect?: number; alt?: string; fit?: "max" | "crop" } = {},
 ): ImageProps | null {
   if (!image?.asset) return null;
   const dims = image.asset.metadata?.dimensions;
@@ -57,6 +57,7 @@ export function imageProps(
   } else {
     let b = urlFor(image as SanityImageSource).width(w);
     if (opts.aspect) b = b.height(h).fit("crop");
+    else if (opts.fit === "max") b = b.fit("max");
     src = b.url();
   }
 

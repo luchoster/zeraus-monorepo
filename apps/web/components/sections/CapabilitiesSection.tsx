@@ -45,7 +45,7 @@ export default function CapabilitiesSection({ section }: { section: SectionOf<"c
                 <div className="mxd-cpb-list">
                   {services.map((s, idx) => {
                     const main = imageProps(s.cardImage, 1200);
-                    const hoverImg = imageProps(s.hoverImage, 600);
+                    const hoverImg = imageProps(s.hoverImage, 600, { fit: "max" });
                     const active = hover.index === idx;
                     return (
                       <div
@@ -60,7 +60,18 @@ export default function CapabilitiesSection({ section }: { section: SectionOf<"c
                             className="hover-reveal__content hover-reveal-280x340"
                             style={{ opacity: active ? 1 : 0, transform: "translate(-80%, -50%)", left: hover.x, pointerEvents: "none", transition: "opacity 0.3s ease" }}
                           >
-                            <Image className="hover-reveal__image" style={{ transform: active ? "scale(1,1)" : "scale(1,1.4)", transition: "transform 0.3s ease" }} {...hoverImg} sizes="280px" />
+                            <Image
+                              className="hover-reveal__image"
+                              style={{
+                                objectFit: "contain",
+                                objectPosition: "center",
+                                transform: active ? "scale(1)" : "scale(0.9)",
+                                transformOrigin: "center center",
+                                transition: "transform 0.3s ease",
+                              }}
+                              {...hoverImg}
+                              sizes="280px"
+                            />
                           </div>
                         )}
                         <div className="mxd-cpb-list__content anim-uni-in-up">

@@ -394,3 +394,100 @@ html[color-scheme="light"] .mxd-logo .zr-logo-img {
   background-color: transparent;
   transform-origin: center center;
 }
+
+
+/* Form toasts — restyle react-toastify to match footer cards and form UI.
+   Tokens follow html[color-scheme], so dark and light both stay on-brand. */
+:root {
+  --toastify-color-light: var(--base-tint);
+  --toastify-color-dark: var(--base-tint);
+  --toastify-toast-background: var(--base-tint);
+  --toastify-text-color-light: var(--t-bright);
+  --toastify-text-color-dark: var(--t-bright);
+  --toastify-font-family: var(--_font-default);
+  --toastify-toast-bd-radius: var(--_radius-m);
+  --toastify-toast-shadow: none;
+  --toastify-toast-padding: 1.8rem 4.4rem 1.8rem 2rem;
+  --toastify-toast-width: 36rem;
+  --toastify-color-success: var(--accent);
+  --toastify-icon-color-success: var(--accent);
+  --toastify-color-progress-success: var(--accent);
+  --toastify-color-progress-light: var(--accent);
+  --toastify-color-progress-dark: var(--accent);
+  --zr-toast-error: #ff8a80;
+  --toastify-color-error: var(--zr-toast-error);
+  --toastify-icon-color-error: var(--zr-toast-error);
+  --toastify-color-progress-error: var(--zr-toast-error);
+}
+
+[color-scheme="light"] {
+  --zr-toast-error: #b42318;
+}
+
+.Toastify__toast {
+  background: var(--base-tint);
+  color: var(--t-bright);
+  border: 2px solid var(--st-medium);
+  font: normal var(--fw-medium) 1.6rem/1.4 var(--_font-default);
+}
+
+.Toastify__toast-body {
+  color: var(--t-bright);
+  padding: 0;
+  margin: 0;
+}
+
+.Toastify__toast-icon {
+  width: auto;
+  margin-inline-end: 1.2rem;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.Toastify__toast--error .Toastify__toast-icon {
+  color: var(--zr-toast-error);
+}
+
+.Toastify__close-button,
+.Toastify__close-button--light,
+.Toastify__close-button--dark {
+  color: var(--t-medium);
+  opacity: 1;
+  top: 1rem;
+  right: 1rem;
+  width: 3.2rem;
+  height: 3.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+.Toastify__close-button > i,
+.Toastify__close-button > svg {
+  font-size: 1.6rem;
+  width: auto;
+  height: auto;
+  fill: currentColor;
+}
+
+.Toastify__close-button:hover,
+.Toastify__close-button:focus-visible {
+  color: var(--t-bright);
+  opacity: 1;
+}
+
+.Toastify__close-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.Toastify__progress-bar--wrp {
+  height: 3px;
+}
+
+.Toastify__progress-bar--bg {
+  background: var(--st-medium);
+  opacity: 0.35;
+}

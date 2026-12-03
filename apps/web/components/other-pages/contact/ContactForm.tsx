@@ -3,9 +3,26 @@ import { type ContactForm, contactSchema } from "@/schemas/contact";
 import { useForm as useHookForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "@formspree/react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer, type CloseButtonProps, type IconProps } from "react-toastify";
 import AnimatedButton from "@/components/animation/AnimatedButton";
+
+function ToastCloseButton({ closeToast, ariaLabel }: CloseButtonProps) {
+  return (
+    <button
+      type="button"
+      className="Toastify__close-button"
+      onClick={closeToast}
+      aria-label={ariaLabel ?? "Dismiss notification"}
+    >
+      <i className="ph-bold ph-x" aria-hidden="true" />
+    </button>
+  );
+}
+
+function toastIcon({ type }: IconProps) {
+  const icon = type === "error" ? "ph-warning" : "ph-check";
+  return <i className={`ph-bold ${icon}`} aria-hidden="true" />;
+}
 
 export default function ContactForm() {
   const {
@@ -24,9 +41,9 @@ export default function ContactForm() {
     try {
       await fsSubmit(data); // submit to Formspree
       reset(); // reset form fields
-      toast.success("Message sent — thanks!");
+      toast.success("Message sent — thanks!", { role: "status" });
     } catch {
-      toast.error("Submission failed — please try again later.");
+      toast.error("Submission failed — please try again later.", { role: "alert" });
     }
   };
 
@@ -139,7 +156,13 @@ export default function ContactForm() {
           </div>
         </div>
       </div>
-      <ToastContainer position="bottom-right" />
+      <ToastContainer
+        position="bottom-right"
+        role="status"
+        aria-label="Notifications"
+        closeButton={ToastCloseButton}
+        icon={toastIcon}
+      />
     </>
   );
 }

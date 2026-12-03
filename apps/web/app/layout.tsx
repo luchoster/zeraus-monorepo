@@ -1,4 +1,5 @@
 import "../public/css/styles.css";
+import "react-toastify/dist/ReactToastify.css";
 import "../public/css/zeraus.css";
 import SiteChrome from "@/components/layout/SiteChrome";
 import SiteFooter from "@/components/footers/SiteFooter";

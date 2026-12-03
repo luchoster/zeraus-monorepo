@@ -4,7 +4,7 @@ import { sectionFields, sectionFieldset } from '../shared/sectionFields'
 
 export const caseStudiesSection = defineType({
   name: 'caseStudiesSection',
-  title: 'Case studies (pinned)',
+  title: 'Recent work',
   type: 'object',
   icon: CaseIcon,
   fieldsets: [sectionFieldset],
@@ -43,8 +43,8 @@ export const caseStudiesSection = defineType({
       const count = Array.isArray(items) ? items.length : 0
       const kind = layout === 'stack' ? 'stack' : 'pinned'
       return {
-        title: title || 'Case studies',
-        subtitle: `Case studies · ${count ? count : 'featured'} · ${kind}`,
+        title: title || 'Recent work',
+        subtitle: `Recent work · ${count ? count : 'featured'} · ${kind}`,
       }
     },
   },

@@ -2,7 +2,7 @@
 import { type ContactForm, contactSchema } from "@/schemas/contact";
 import { useForm as useHookForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "@formspree/react";
+import { useSubmit } from "@formspree/react";
 import { toast, ToastContainer, type CloseButtonProps, type IconProps } from "react-toastify";
 import AnimatedButton from "@/components/animation/AnimatedButton";
 
@@ -34,13 +34,16 @@ export default function ContactForm() {
     resolver: zodResolver(contactSchema),
   });
 
-  // Formspree submit hook
-  const [fsState, fsSubmit] = useForm<ContactForm>("meoljlry");
+  const fsSubmit = useSubmit<ContactForm>("meoljlry");
 
   const onSubmit = async (data: ContactForm) => {
     try {
-      await fsSubmit(data); // submit to Formspree
-      reset(); // reset form fields
+      const result = await fsSubmit(data);
+      if (result.kind === "error") {
+        toast.error("Submission failed — please try again later.", { role: "alert" });
+        return;
+      }
+      reset();
       toast.success("Message sent — thanks!", { role: "status" });
     } catch {
       toast.error("Submission failed — please try again later.", { role: "alert" });
@@ -138,7 +141,7 @@ export default function ContactForm() {
                                   as={"button"}
                                   className="btn btn-anim btn-default btn-large btn-opposite slide-right-up"
                                   type="submit"
-                                  disabled={isSubmitting || fsState.submitting}
+                                  disabled={isSubmitting}
                                 >
                                   <i className="ph-bold ph-arrow-up-right" />
                                 </AnimatedButton>

@@ -4,6 +4,7 @@ import { contactRequestSchema } from "@/schemas/contact";
 import { CAPTCHA_MESSAGES } from "@/lib/turnstile";
 import { verifyTurnstileToken } from "@/lib/server/turnstile";
 import { clientIp, consumeRateLimit } from "@/lib/server/rate-limit";
+import { saveContactSubmission } from "@/lib/server/sanity-write";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -114,6 +115,14 @@ export async function POST(req: Request) {
     .update(`${email.toLowerCase()}\n${message}\n${bucket}`)
     .digest("hex")
     .slice(0, 48)}`;
+
+  // Save first (Leads / contactForm), then email. Honeypot hits never reach here; the token is not stored.
+  // Company and phone are not on the contactForm schema, so they go in the email only.
+  try {
+    await saveContactSubmission({ name, email, message });
+  } catch (err) {
+    console.error("[contact] sanity create failed", err instanceof Error ? err.message : err);
+  }
 
   const resend = new Resend(apiKey);
   const { data, error } = await resend.emails.send(

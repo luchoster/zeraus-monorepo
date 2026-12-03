@@ -54,7 +54,7 @@ export default async function ServiceDetailPage({
   });
   if (!data) notFound();
 
-  const hero = imageProps(data.illustration ?? data.cardImage, 1400);
+  const hero = data.showIllustrationOnPage ? imageProps(data.illustration, 1400) : null;
   const eyebrow = data.shortTitle || data.tags?.[0] || "Service";
 
   return (

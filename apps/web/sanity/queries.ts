@@ -150,6 +150,7 @@ export const PAGE_SLUGS_QUERY = defineQuery(/* groq */ `*[_type == "page" && def
 
 export const SERVICE_BY_SLUG_QUERY = defineQuery(/* groq */ `*[_type == "service" && slug.current == $slug][0]{
   _id, _type, title, shortTitle, excerpt, body, tags, "slug": slug.current,
+  showIllustrationOnPage,
   illustration ${IMAGE}, cardImage ${IMAGE}, hoverImage ${IMAGE}, icon ${IMAGE},
   ${SEO}
 }`);

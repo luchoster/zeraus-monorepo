@@ -56,6 +56,14 @@ export const service = defineType({
       description: 'Shown on the bento card (square-ish, ~1200px).',
     }),
     defineField({
+      name: 'showIllustrationOnPage',
+      title: 'Show illustration on page',
+      type: 'boolean',
+      group: 'media',
+      initialValue: false,
+      description: 'Off by default. Turn on for a full image; icons are only used on cards.',
+    }),
+    defineField({
       name: 'cardImage',
       title: 'Capabilities image',
       type: 'imageWithAlt',

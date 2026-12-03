@@ -2,9 +2,11 @@
 import { type ContactForm, contactSchema } from "@/schemas/contact";
 import { useForm as useHookForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useSubmit } from "@formspree/react";
+import { useRef } from "react";
 import { toast, ToastContainer, type CloseButtonProps, type IconProps } from "react-toastify";
 import AnimatedButton from "@/components/animation/AnimatedButton";
+import { Turnstile, type TurnstileHandle } from "./Turnstile";
+import { CAPTCHA_MESSAGES } from "@/lib/turnstile";
 
 function ToastCloseButton({ closeToast, ariaLabel }: CloseButtonProps) {
   return (
@@ -34,19 +36,36 @@ export default function ContactForm() {
     resolver: zodResolver(contactSchema),
   });
 
-  const fsSubmit = useSubmit<ContactForm>("meoljlry");
+  const captcha = useRef<TurnstileHandle>(null);
 
-  const onSubmit = async (data: ContactForm) => {
+  const onSubmit = async (data: ContactForm, event?: React.BaseSyntheticEvent) => {
+    const form = event?.target as HTMLFormElement | undefined;
+    const website = (form?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
     try {
-      const result = await fsSubmit(data);
-      if (result.kind === "error") {
-        toast.error("Submission failed — please try again later.", { role: "alert" });
+      let turnstileToken: string;
+      try {
+        turnstileToken = await captcha.current!.token();
+      } catch {
+        toast.error(CAPTCHA_MESSAGES.unavailable, { role: "alert" });
+        return;
+      }
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...data, website, turnstileToken }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        toast.error(body?.error ?? "Submission failed — please try again later.", { role: "alert" });
         return;
       }
       reset();
       toast.success("Message sent — thanks!", { role: "status" });
     } catch {
       toast.error("Submission failed — please try again later.", { role: "alert" });
+    } finally {
+      // Tokens are single use; fetch a fresh one for the next attempt whatever happened.
+      captcha.current?.reset();
     }
   };
 
@@ -77,10 +96,22 @@ export default function ContactForm() {
                           id="contact-form"
                           onSubmit={handleSubmit(onSubmit)}
                         >
+                          {/* Honeypot: hidden from people, bots tend to fill it in */}
                           <input
-                            type="hidden"
-                            name="form_subject"
-                            defaultValue="Contact Form Message"
+                            type="text"
+                            name="website"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            aria-hidden="true"
+                            defaultValue=""
+                            style={{
+                              position: "absolute",
+                              left: "-10000px",
+                              width: 1,
+                              height: 1,
+                              opacity: 0,
+                              pointerEvents: "none",
+                            }}
                           />
                           {/* Visible Fields */}
                           <div className="container-fluid p-0">
@@ -133,6 +164,9 @@ export default function ContactForm() {
                                     {errors.Message.message}
                                   </p>
                                 )}
+                              </div>
+                              <div className="col-12 mxd-grid-item">
+                                <Turnstile ref={captcha} />
                               </div>
                               <div className="col-12 mxd-grid-item anim-uni-in-up">
                                 <AnimatedButton

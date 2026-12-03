@@ -212,3 +212,42 @@ html[color-scheme="light"] .mxd-logo .zr-logo-img {
     padding-bottom: 0;
   }
 }
+
+
+/* Footer nav: wrap long labels and don't clip glyphs (Rayo's btn-anim
+   caption uses a fixed height and overflow:hidden, which cut off
+   "Lucho Suárez, Fractional CTO" and the tops of letters). */
+/* Space the Studio / Elsewhere groups so they don't run together */
+.footer-blocks__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+.footer-blocks__column,
+.footer-blocks__card,
+.footer-blocks__nav,
+.footer-nav,
+.footer-nav__item {
+  min-width: 0;
+  max-width: 100%;
+}
+.footer-nav__item {
+  flex-wrap: wrap;
+}
+.footer-nav__link {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.15;
+  padding: 0.05em 0;
+}
+.footer-nav__link.btn-anim .btn-caption,
+.footer-nav__link .btn-caption {
+  display: block !important;
+  height: auto !important;
+  overflow: visible;
+  line-height: inherit;
+}

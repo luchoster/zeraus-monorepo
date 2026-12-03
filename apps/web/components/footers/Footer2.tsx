@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AnimatedButton from "../animation/AnimatedButton";
 import { linkTarget, resolveHref, type QueriedLink } from "@/lib/links";
 
@@ -74,6 +75,31 @@ function socialLabel(item: {
   return PLATFORM_LABELS[platform] || platform || "Social";
 }
 
+function FooterNavLink({ item }: { item: FooterLink }) {
+  const href = resolveHref(item);
+  if (!href) return null;
+  const label = item.label || "Link";
+  const target = linkTarget(item);
+  const className = "footer-nav__link";
+  if (href.startsWith("/") && !target) {
+    return (
+      <Link href={href} className={className}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      className={className}
+      target={target}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
+    >
+      {label}
+    </a>
+  );
+}
+
 export default function Footer2({
   settings,
   text,
@@ -124,21 +150,13 @@ export default function Footer2({
                     ) : null}
                     <ul className="footer-nav">
                       {links.map((item, idx) => {
-                        const href = resolveHref(item);
-                        if (!href) return null;
-                        const label = item.label || "Link";
-                        const target = linkTarget(item);
+                        if (!resolveHref(item)) return null;
                         return (
                           <li
                             className="footer-nav__item anim-uni-in-up"
                             key={item._key || `${groupIdx}-${idx}`}
                           >
-                            <AnimatedButton
-                              href={href}
-                              text={label}
-                              target={target}
-                              className="footer-nav__link btn-anim"
-                            />
+                            <FooterNavLink item={item} />
                           </li>
                         );
                       })}

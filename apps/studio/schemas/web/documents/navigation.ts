@@ -19,6 +19,8 @@ export const navigation = defineType({
       name: 'footerMenu',
       title: 'Footer menu',
       type: 'array',
+      description:
+        'Not used on the site. Edit the footer links in Site Settings → Footer → Footer navigation.',
       of: [defineArrayMember({ type: 'navItem' })],
       validation: (rule) => rule.max(12),
     }),

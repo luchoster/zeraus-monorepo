@@ -219,8 +219,7 @@ export default function useGsapScrollScaleAnimations() {
       });
 
       // ✅ Loading animation
-      // Every `.loading-wrap` on the page (a page normally has one hero, the
-      // /hero-gallery route has nine), not just the first one.
+      // First `.loading-wrap` on the page (a page normally has one hero).
       const loadingWrap = document.querySelector(".loading-wrap");
       if (loadingWrap) {
         const loadingItems = document.querySelectorAll(".loading-wrap .loading__item");

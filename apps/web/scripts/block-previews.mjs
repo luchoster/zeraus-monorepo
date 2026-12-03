@@ -25,7 +25,11 @@ const HIDE_CSS = `
 
 const home = (n) => ['/', `main#mxd-page-content > .mxd-section:nth-child(${n})`]
 
-/** schemaTypeName → [path, selector] (Rayo components as rendered today) */
+/**
+ * schemaTypeName → [path, selector] (Rayo components as rendered today).
+ * partners, testimonials, latestPosts, faq and richText were captured from the template demo
+ * routes that no longer exist; their existing thumbnails in studio/static/block-previews are kept.
+ */
 const SHOTS = {
   heroSection: home(1),
   marqueeSection: home(2),
@@ -37,12 +41,7 @@ const SHOTS = {
   techStackSection: home(8),
   statsSection: home(10),
   ctaSection: home(12),
-  partnersSection: ['/pricing', '.mxd-section:has(.marquee__item.item-partners)'],
-  testimonialsSection: ['/works-simple', '#testimonials'],
-  latestPostsSection: ['/about-us', '.mxd-section.padding-blog'],
-  faqSection: ['/faq', '.mxd-section.mxd-section-inner-form'],
   formSection: ['/contact', '.mxd-section.mxd-section-inner-form'],
-  richTextSection: ['/blog-article', '#chapter-01'],
 }
 
 /** Blocks with no Rayo equivalent get a rendered placeholder. */

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useLayoutEffect,
-  useEffect,
-  useRef,
-  Children,
-  isValidElement,
-} from "react";
+import { useLayoutEffect, useEffect, useRef, Children } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -25,8 +19,19 @@ type StackCardsProps = {
   /** Cards to stack (each child becomes one card) */
   children: React.ReactNode;
   stackName?: string; // default: "services-stack"
+  /** Accessible name for the list of cards */
+  label?: string;
 };
 
+/**
+ * Cards slide up over one another while the wrapper is pinned.
+ *
+ * - Cards render as a list (one <li> per card); every card stays in the DOM and
+ *   in keyboard order, so nothing is hidden from assistive tech.
+ * - With `prefers-reduced-motion: reduce` the animation and pin are skipped and
+ *   the cards stay a plain vertical list (layout fallback lives in zeraus.css,
+ *   under `.work-stack`).
+ */
 export default function StackCards({
   className,
   offset,
@@ -35,90 +40,88 @@ export default function StackCards({
   durationMul = 0.5,
   children,
   stackName = "services-stack",
+  label,
 }: StackCardsProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const offsetRef = useRef<HTMLDivElement | null>(null);
-
-  // stable refs by index (don’t push in render)
-  const itemRefs = useRef<HTMLElement[]>([]);
+  const listRef = useRef<HTMLUListElement | null>(null);
 
   useLayoutEffect(() => {
-    if (typeof window === "undefined") return;
     const wrapper = wrapperRef.current;
-    const offsetEl = offsetRef.current;
+    const list = listRef.current;
+    if (!wrapper || !list) return;
+    const items = Array.from(list.children) as HTMLElement[];
+    if (items.length === 0) return;
 
-    // collect current items
-    const items = itemRefs.current.filter(Boolean);
-    if (!wrapper || items.length === 0) return;
+    const mm = gsap.matchMedia();
 
-    let tl: gsap.core.Timeline | null = null;
-    let st: ScrollTrigger | null = null;
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      let tl: gsap.core.Timeline | null = null;
+      let st: ScrollTrigger | null = null;
 
-    const initCards = () => {
-      // safety: kill previous
-      st?.kill();
-      tl?.kill();
+      const initCards = () => {
+        st?.kill();
+        tl?.kill();
 
-      // clear previous transforms/styles before measuring
-      gsap.set(items, { clearProps: "transform" });
+        // clear previous transforms/styles before measuring
+        gsap.set(items, { clearProps: "transform" });
 
-      // measure AFTER clearing transforms
-      const first = items[0];
-      const cardHeight =
-        first.getBoundingClientRect().height || first.offsetHeight;
+        const cardHeight = items[0].getBoundingClientRect().height || items[0].offsetHeight;
 
-      tl = gsap.timeline({ defaults: { ease: "none" } });
+        tl = gsap.timeline({ defaults: { ease: "none" } });
+        items.forEach((card, index) => {
+          if (index > 0) {
+            // place each below the previous by its full height, then slide to y:0
+            gsap.set(card, { y: index * cardHeight, willChange: "transform" });
+            tl!.to(card, { y: 0, duration: index * durationMul }, 0);
+          }
+        });
 
-      items.forEach((card, index) => {
-        if (index > 0) {
-          // place each below the previous by full height
-          gsap.set(card, { y: index * cardHeight, willChange: "transform" });
-          // animate each to y:0; later cards take longer (stack effect)
-          tl!.to(card, { y: 0, duration: index * durationMul }, 0);
-        }
-      });
+        st = ScrollTrigger.create({
+          trigger: wrapper,
+          start: "top top",
+          pin,
+          pinSpacing: true,
+          anticipatePin: 1,
+          end: () => `+=${items.length * cardHeight + (offsetRef.current?.offsetHeight ?? 0)}`,
+          scrub,
+          animation: tl,
+          invalidateOnRefresh: true,
+        });
+      };
 
-      st = ScrollTrigger.create({
-        trigger: wrapper,
-        start: "top top",
-        pin,
-        pinSpacing: true,
-        anticipatePin: 1,
-        end: () => {
-          const extra = offsetEl?.offsetHeight ?? 0;
-          // scroll distance = stack travel + any offset block height
-          return `+=${items.length * cardHeight + extra}`;
-        },
-        scrub,
-        animation: tl!,
-        invalidateOnRefresh: true,
-        // markers: true,
-      });
-    };
-
-    const ctx = gsap.context(() => {
-      // Save original styles so refresh/revert won’t leave artifacts
-      ScrollTrigger.saveStyles(items);
       initCards();
 
-      // When ScrollTrigger refreshes (resize, font load, etc.), rebuild with fresh measurements
-      // ScrollTrigger.addEventListener("refreshInit", initCards);
-    }, wrapper);
+      // Card height follows the viewport, so rebuild when the width changes.
+      // (Height-only changes, like a mobile URL bar, are ignored on purpose.)
+      let lastWidth = window.innerWidth;
+      let timer: number | undefined;
+      const onResize = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          if (window.innerWidth === lastWidth) return;
+          lastWidth = window.innerWidth;
+          initCards();
+          ScrollTrigger.refresh();
+        }, 200);
+      };
+      window.addEventListener("resize", onResize);
 
-    return () => {
-      // ScrollTrigger.removeEventListener("refreshInit", initCards);
-      st?.kill();
-      tl?.kill();
-      ctx.revert();
-    };
-  }, [pin, scrub, durationMul, children]);
+      return () => {
+        window.removeEventListener("resize", onResize);
+        window.clearTimeout(timer);
+        st?.kill();
+        tl?.kill();
+        gsap.set(items, { clearProps: "transform,willChange" });
+      };
+    });
 
-  // Ensure we refresh once after images/fonts load (critical for reload-at-section)
+    return () => mm.revert();
+  }, [pin, scrub, durationMul]);
+
+  // Refresh once after images/fonts load (critical when reloading at the section)
   useEffect(() => {
-    const onLoad = () => {
-      // Next tick helps when the browser restores scroll first
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    };
+    const onLoad = () => requestAnimationFrame(() => ScrollTrigger.refresh());
     if (document.readyState === "complete") {
       onLoad();
     } else {
@@ -127,31 +130,18 @@ export default function StackCards({
     return () => window.removeEventListener("load", onLoad);
   }, []);
 
-  // Render children with index-stable refs
-  const wrappedChildren = Children.map(children, (child, index) => {
-    const content = isValidElement(child) ? child : <>{child}</>;
-    return (
-      <div
-        ref={(el) => {
-          if (el) itemRefs.current[index] = el;
-        }}
-        className="stack-item"
-        style={{ willChange: "transform" }}
-      >
-        {content}
-      </div>
-    );
-  });
-
   return (
     <div ref={wrapperRef} className={className}>
-      {/* Offset block rendered BEFORE the cards (now actually using the prop) */}
       <div className="stack-offset" ref={offsetRef}>
         {offset}
       </div>
-
-      {/* Cards */}
-      <div className={stackName}>{wrappedChildren}</div>
+      <ul ref={listRef} className={stackName} aria-label={label}>
+        {Children.toArray(children).map((child, index) => (
+          <li key={index} className="stack-item">
+            {child}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

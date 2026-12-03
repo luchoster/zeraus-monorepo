@@ -26,7 +26,7 @@ export default function StatsSection({ section }: { section: SectionOf<"statsSec
                             {stat.suffix}
                           </p>
                         </div>
-                        {icon && <Image className="mxd-stats-simple__image" {...icon} sizes="160px" />}
+                        {icon && <Image className="mxd-stats-simple__image" {...icon} aria-hidden="true" sizes="160px" />}
                         <p className="mxd-stats-simple__descr t-140 t-bright">
                           <Lines text={stat.label} />
                         </p>

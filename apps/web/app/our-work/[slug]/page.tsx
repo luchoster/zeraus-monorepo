@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import AnimatedButton from "@/components/animation/AnimatedButton";
 import { HeadlineTitle } from "@/components/sections/inner-hero/shared";
 import { RichText, SimpleText } from "@/components/sections/Text";
-import { imageProps, urlFor } from "@/sanity/image";
+import { imageProps } from "@/sanity/image";
+import { buildMetadata, describe } from "@/lib/seo";
 import { sanityFetch } from "@/sanity/live";
 import { CASE_STUDY_BY_SLUG_QUERY, CASE_STUDY_SLUGS_QUERY } from "@/sanity/queries";
 
@@ -33,17 +34,13 @@ export async function generateMetadata({
     stega: false,
   });
   if (!data) return {};
-  const seo = data.seo;
-  const og = seo?.ogImage?.asset
-    ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url()
-    : undefined;
-  return {
-    title: seo?.metaTitle ?? data.title ?? undefined,
-    description: seo?.metaDescription ?? undefined,
-    keywords: seo?.keywords ?? undefined,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: og ? { images: [{ url: og, width: 1200, height: 630 }] } : undefined,
-  };
+  return buildMetadata({
+    path: `/our-work/${slug}`,
+    title: data.title,
+    description: describe(data.excerpt, data.tagline),
+    seo: data.seo,
+    images: [data.heroImage, data.previewImage],
+  });
 }
 
 export default async function CaseStudyDetailPage({

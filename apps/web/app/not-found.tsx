@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Page not found | Zera Us",
+  title: "Page not found",
   description: "That page doesn’t exist.",
+  robots: { index: false, follow: false },
 };
 
 export default function NotFoundPage() {

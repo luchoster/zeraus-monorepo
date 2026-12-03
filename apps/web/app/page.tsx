@@ -2,19 +2,11 @@ import type { Metadata } from "next";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { sanityFetch } from "@/sanity/live";
 import { HOME_PAGE_QUERY } from "@/sanity/queries";
-import { urlFor } from "@/sanity/image";
+import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { data } = await sanityFetch({ query: HOME_PAGE_QUERY, stega: false });
-  const seo = data?.seo;
-  const og = seo?.ogImage?.asset ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url() : undefined;
-  return {
-    title: seo?.metaTitle ?? undefined,
-    description: seo?.metaDescription ?? undefined,
-    keywords: seo?.keywords ?? undefined,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: og ? { images: [{ url: og, width: 1200, height: 630 }] } : undefined,
-  };
+  return buildMetadata({ path: "/", title: data?.title, seo: data?.seo });
 }
 
 /**

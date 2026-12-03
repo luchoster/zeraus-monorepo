@@ -65,7 +65,7 @@ function TeamExtras({ section }: { section: InnerHeroData }) {
                   </text>
                 </g>
               </AnimateRotation>
-              {img && <Image className="btn-rotating__image" alt={img.alt} width={img.width} height={img.height} src={img.src} />}
+              {img && <Image className="btn-rotating__image" alt="" aria-hidden="true" width={img.width} height={img.height} src={img.src} />}
             </Link>
           </div>
         )}

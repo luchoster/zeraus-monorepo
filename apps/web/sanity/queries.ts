@@ -71,7 +71,7 @@ const SECTIONS = /* groq */ `sections[]{
   _type == "imageDividerSection" => { image ${IMAGE}, parallaxScale },
   _type == "capabilitiesSection" => { heading, cta ${LINK}, services[]->${SERVICE_CARD} },
   _type == "caseStudiesSection" => {
-    heading, description, cta ${LINK},
+    layout, heading, description, cta ${LINK},
     "caseStudies": select(
       count(caseStudies) > 0 => caseStudies[]->${CASE_STUDY_CARD},
       *[_type == "caseStudy" && featured == true] | order(order asc, _createdAt desc)[0...6]${CASE_STUDY_CARD}
@@ -148,22 +148,6 @@ export const PAGE_BY_SLUG_QUERY = defineQuery(/* groq */ `*[_type == "page" && s
 
 export const PAGE_SLUGS_QUERY = defineQuery(/* groq */ `*[_type == "page" && defined(slug.current)]{ "slug": slug.current }`);
 
-/** Dev gallery: the home hero plus featured case studies, to preview every hero layout. */
-export const HERO_GALLERY_QUERY = defineQuery(/* groq */ `{
-  "hero": *[_id == "homePage"][0].sections[_type == "heroSection"][0]{
-    _key, _type, anchor, theme, variant, caption, wordmark, title, tagline, description, marqueeItems, valuesLeft, valuesRight,
-    availabilityMark, cta ${LINK}, videoModalUrl, trustText,
-    media[]{ _key, kind, animation, image ${IMAGE}, "video": video.asset->url, "poster": poster.asset->url },
-    dividerVideo{ "video": video.asset->url, "poster": poster.asset->url },
-    stats[]{ _key, value, suffix, label },
-    trustAvatars[] ${IMAGE},
-    "caseStudies": *[_type == "caseStudy" && featured == true] | order(order asc, _createdAt desc)[0...7]{
-      _id, title, "slug": slug.current, previewImage ${IMAGE}
-    }
-  },
-  "settings": *[_id == "siteSettings"][0]{ wordmark, title, headerCta ${LINK}, socialLinks[]{ _key, platform, label, url } }
-}`);
-
 export const SERVICE_BY_SLUG_QUERY = defineQuery(/* groq */ `*[_type == "service" && slug.current == $slug][0]{
   _id, _type, title, shortTitle, excerpt, body, tags, "slug": slug.current,
   illustration ${IMAGE}, cardImage ${IMAGE}, hoverImage ${IMAGE}, icon ${IMAGE},
@@ -183,3 +167,17 @@ export const CASE_STUDY_BY_SLUG_QUERY = defineQuery(/* groq */ `*[_type == "case
 }`);
 
 export const CASE_STUDY_SLUGS_QUERY = defineQuery(/* groq */ `*[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }`);
+
+/** Share image used when a page has none of its own: site settings first, then the home page. */
+export const DEFAULT_OG_QUERY = defineQuery(/* groq */ `coalesce(
+  *[_id == "siteSettings"][0].seo.ogImage ${IMAGE},
+  *[_id == "homePage"][0].seo.ogImage ${IMAGE}
+)`);
+
+/** Published, indexable documents for sitemap.xml. */
+export const SITEMAP_QUERY = defineQuery(/* groq */ `{
+  "home": *[_id == "homePage"][0]{ _updatedAt },
+  "pages": *[_type == "page" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, _updatedAt },
+  "caseStudies": *[_type == "caseStudy" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, _updatedAt },
+  "services": *[_type == "service" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, _updatedAt }
+}`);

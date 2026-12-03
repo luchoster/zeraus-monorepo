@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { imageProps } from "@/sanity/image";
+import { imageProps, previewImagePositionCss, type QueriedImage } from "@/sanity/image";
 import { sectionAttrs } from "../types";
 import { RotatingButton, Star60, Star80, ValueLists, WordMarquee, ctaHref, heroImages, type HeroData } from "./shared";
 
@@ -108,10 +108,11 @@ export default function HeroPinned({ section }: { section: HeroData }) {
                   {row.map((slot) => {
                     const cs = studies[slot.i];
                     const img = imageProps(cs.previewImage, slot.w, { alt: cs.title ?? "" });
+                    const position = previewImagePositionCss(cs.previewImagePosition, cs.previewImage as QueriedImage);
                     return (
                       <Link key={cs._id} href={`/our-work/${cs.slug ?? ""}`} className={slot.wrap}>
                         <div className={`mxd-hero-02-image__inner ${slot.inner} anim-uni-in-up`}>
-                          {img && <Image {...img} sizes="(max-width: 768px) 60vw, 30vw" />}
+                          {img && <Image {...img} sizes="(max-width: 768px) 60vw, 30vw" style={{ objectPosition: position, ["--preview-position" as string]: position }} />}
                           <div className="mxd-preview-hover">
                             <i className="mxd-preview-hover__icon icon-small">
                               <Image alt="" aria-hidden="true" src="/img/icons/icon-eye.svg" width={38} height={21} />

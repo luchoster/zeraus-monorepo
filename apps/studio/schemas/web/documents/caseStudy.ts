@@ -97,8 +97,30 @@ export const caseStudy = defineType({
       title: 'Preview image',
       type: 'imageWithAlt',
       group: 'media',
-      description: 'Card image in lists and the Recent work section. Use a wide screenshot (16:9, at least 2400px across); the hotspot sets which part stays in view when the card is cropped.',
+      description: 'Card image in lists and the Recent work section. Use a wide screenshot (16:9, at least 2400px across).',
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'previewImagePosition',
+      title: 'Preview image position',
+      type: 'string',
+      group: 'media',
+      description:
+        'Where this preview image sits in its card. Leave empty to use the image hotspot, or the center if no hotspot is set. Applies only to the preview image, not the hero or gallery.',
+      options: {
+        list: [
+          { title: 'Top', value: 'top' },
+          { title: 'Top left', value: 'top-left' },
+          { title: 'Top right', value: 'top-right' },
+          { title: 'Center', value: 'center' },
+          { title: 'Left', value: 'left' },
+          { title: 'Right', value: 'right' },
+          { title: 'Bottom', value: 'bottom' },
+          { title: 'Bottom left', value: 'bottom-left' },
+          { title: 'Bottom right', value: 'bottom-right' },
+        ],
+        layout: 'dropdown',
+      },
     }),
     defineField({ name: 'heroImage', title: 'Hero image', type: 'imageWithAlt', group: 'media' }),
     defineField({

@@ -226,6 +226,18 @@ html[color-scheme="light"] .mxd-logo .zr-logo-img {
 .mxd-pinned-projects .mxd-project-item__tags {
   z-index: 1;
 }
+
+/* Preview image position: don't let the template's background-position: center win.
+   Pinned cards now use an <img> so Ukiyo won't reset background-position to center. */
+.mxd-pinned-projects img.mxd-project-item__preview {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: var(--preview-position, center);
+}
+.mxd-hero-02-image__inner img {
+  object-position: var(--preview-position, center);
+}
 .work-stack .mxd-projects-stack__inner:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -6px;

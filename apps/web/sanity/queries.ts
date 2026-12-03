@@ -18,7 +18,7 @@ const SERVICE_CARD = /* groq */ `{
 }`;
 
 const CASE_STUDY_CARD = /* groq */ `{
-  _id, title, tagline, tags, url, "slug": slug.current, previewImage ${IMAGE}
+  _id, title, tagline, tags, url, "slug": slug.current, previewImage ${IMAGE}, previewImagePosition
 }`;
 
 const TECH = /* groq */ `{ _id, name, url, category, logo ${IMAGE} }`;
@@ -49,7 +49,7 @@ const SECTIONS = /* groq */ `sections[]{
     trustAvatars[] ${IMAGE},
     "caseStudies": select(
       variant == "pinned" => *[_type == "caseStudy" && featured == true] | order(order asc, _createdAt desc)[0...7]{
-        _id, title, "slug": slug.current, previewImage ${IMAGE}
+        _id, title, "slug": slug.current, previewImage ${IMAGE}, previewImagePosition
       },
       null
     )

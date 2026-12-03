@@ -74,3 +74,36 @@ export function backgroundUrl(image: QueriedImage, width = 1920): string | undef
   if (!image?.asset) return undefined;
   return urlFor(image as SanityImageSource).width(width).url();
 }
+
+/** Dropdown values for caseStudy.previewImagePosition → CSS object/background-position. */
+export const PREVIEW_IMAGE_POSITIONS = {
+  top: "50% 0%",
+  "top-left": "0% 0%",
+  "top-right": "100% 0%",
+  center: "50% 50%",
+  left: "0% 50%",
+  right: "100% 50%",
+  bottom: "50% 100%",
+  "bottom-left": "0% 100%",
+  "bottom-right": "100% 100%",
+} as const;
+
+export type PreviewImagePosition = keyof typeof PREVIEW_IMAGE_POSITIONS;
+
+/**
+ * CSS position for a case study preview image.
+ * Explicit dropdown value wins; otherwise the image hotspot; otherwise center.
+ */
+export function previewImagePositionCss(
+  position?: string | null,
+  image?: QueriedImage,
+): string {
+  if (position && position in PREVIEW_IMAGE_POSITIONS) {
+    return PREVIEW_IMAGE_POSITIONS[position as PreviewImagePosition];
+  }
+  const h = image?.hotspot as { x?: number; y?: number } | null | undefined;
+  if (typeof h?.x === "number" && typeof h?.y === "number") {
+    return `${(h.x * 100).toFixed(1)}% ${(h.y * 100).toFixed(1)}%`;
+  }
+  return "50% 50%";
+}

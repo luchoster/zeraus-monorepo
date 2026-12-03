@@ -1,7 +1,7 @@
 import Link from "next/link";
 import RevealText from "@/components/animation/RevealText";
 import BackgroundParallax from "@/components/animation/BackgroundParallax";
-import { backgroundUrl, urlFor, type QueriedImage } from "@/sanity/image";
+import { backgroundUrl, previewImagePositionCss, urlFor, type QueriedImage } from "@/sanity/image";
 import { CmsButton } from "./CmsLink";
 import { SimpleText } from "./Text";
 import StackCards from "@/components/animation/StackCards";
@@ -40,15 +40,10 @@ function stackSrc(image: QueriedImage, width: number) {
     .url();
 }
 
-/** Editor hotspot → CSS object-position so the focal point survives cropping. */
-function focalPoint(image: QueriedImage) {
-  const h = image?.hotspot as { x?: number; y?: number } | null | undefined;
-  if (typeof h?.x !== "number" || typeof h?.y !== "number") return undefined;
-  return `${(h.x * 100).toFixed(1)}% ${(h.y * 100).toFixed(1)}%`;
-}
 
 function StackCard({ project, index }: { project: CaseStudyCard; index: number }) {
   const image = project.previewImage as QueriedImage;
+  const position = previewImagePositionCss(project.previewImagePosition, image);
   const asset = image?.asset;
   const dims = asset?.metadata?.dimensions;
   const naturalWidth = dims?.width ?? STACK_WIDTHS[STACK_WIDTHS.length - 1];
@@ -67,7 +62,7 @@ function StackCard({ project, index }: { project: CaseStudyCard; index: number }
       href={`/our-work/${project.slug ?? ""}`}
       aria-labelledby={titleId}
       aria-describedby={tags.length > 0 ? tagsId : undefined}
-      style={lqip ? { backgroundImage: `url(${lqip})`, backgroundSize: "cover" } : undefined}
+      style={lqip ? { backgroundImage: `url(${lqip})`, backgroundSize: "cover", backgroundPosition: position } : undefined}
     >
       {asset && (
         <div className="mxd-projects-stack__image">
@@ -82,7 +77,7 @@ function StackCard({ project, index }: { project: CaseStudyCard; index: number }
             alt=""
             loading={index === 0 ? "eager" : "lazy"}
             decoding="async"
-            style={{ objectPosition: focalPoint(image) }}
+            style={{ objectPosition: position, ["--preview-position" as string]: position }}
           />
         </div>
       )}
@@ -202,10 +197,21 @@ function PinnedLayout({ section, items }: { section: CaseStudiesSectionData; ite
                     {items.map((p) => {
                       const href = `/our-work/${p.slug ?? ""}`;
                       const bg = backgroundUrl(p.previewImage, 1600);
+                      const position = previewImagePositionCss(p.previewImagePosition, p.previewImage as QueriedImage);
                       return (
                         <div key={p._id} className="mxd-project-item">
                           <Link className="mxd-project-item__media anim-uni-in-up" href={href}>
-                            <BackgroundParallax className="mxd-project-item__preview parallax-img-small" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
+                            {bg ? (
+                              <BackgroundParallax
+                                as="img"
+                                className="mxd-project-item__preview parallax-img-small"
+                                src={bg}
+                                alt=""
+                                style={{ objectPosition: position, ["--preview-position" as string]: position }}
+                              />
+                            ) : (
+                              <div className="mxd-project-item__preview" />
+                            )}
                             {p.tags && p.tags.length > 0 && (
                               <div className="mxd-project-item__tags">
                                 {p.tags.map((tag) => (

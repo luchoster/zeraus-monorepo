@@ -232,22 +232,63 @@ html[color-scheme="light"] .mxd-logo .zr-logo-img {
   max-width: 100%;
 }
 .footer-nav__item {
+  display: block;
   flex-wrap: wrap;
+  width: 100%;
 }
 .footer-nav__link {
+  display: block;
   max-width: 100%;
+  width: 100%;
   height: auto;
   white-space: normal;
   overflow: visible;
   overflow-wrap: break-word;
-  word-break: break-word;
-  line-height: 1.15;
-  padding: 0.05em 0;
+  word-break: normal;
+  line-height: 1.2;
+  padding: 0.12em 0;
 }
+
 .footer-nav__link.btn-anim .btn-caption,
 .footer-nav__link .btn-caption {
   display: block !important;
   height: auto !important;
   overflow: visible;
   line-height: inherit;
+}
+
+
+/* Footer cards: no fixed height. The row is as tall as the column
+   with the most content; other columns stretch to match. */
+@media only screen and (min-width: 1200px) {
+  .mxd-footer__footer-blocks {
+    align-items: stretch;
+  }
+  .footer-blocks__column {
+    height: auto !important;
+    min-height: min-content;
+    align-items: stretch;
+  }
+  /* Single-card columns (Studio, Follow us) fill the row.
+     The middle column's two cards share that height.
+     flex-shrink: 0 so a stretched row never clips content. */
+  .footer-blocks__card,
+  .footer-blocks__card.fullheight-card,
+  .footer-blocks__card.fill-card {
+    height: auto !important;
+    flex: 1 0 auto;
+    min-height: min-content;
+    overflow: visible;
+  }
+}
+
+/* Space between a group title (Studio) and its first link (About) */
+.footer-blocks__nav > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.footer-blocks__nav .footer-nav:last-child {
+  padding-bottom: 0.2em;
 }

@@ -54,7 +54,7 @@ export default function LatestPostsSection({ section }: { section: SectionOf<"la
                         <BackgroundParallax className="mxd-blog-preview__image parallax-img-small" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
                         <div className="mxd-preview-hover">
                           <i className="mxd-preview-hover__icon">
-                            <Image alt="" src="/img/icons/icon-eye.svg" width={38} height={21} />
+                            <Image alt="" aria-hidden="true" src="/img/icons/icon-eye.svg" width={38} height={21} />
                           </i>
                         </div>
                         {post.categories && post.categories.length > 0 && (

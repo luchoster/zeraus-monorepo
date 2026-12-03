@@ -8,7 +8,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/works-simple", destination: "/our-work", permanent: false },
+      // Old template paths that map onto a real page
+      { source: "/about", destination: "/about-us", permanent: true },
+      { source: "/about-me", destination: "/about-us", permanent: true },
+      { source: "/team", destination: "/about-us", permanent: true },
+      { source: "/works-simple", destination: "/our-work", permanent: true },
+      { source: "/works-masonry", destination: "/our-work", permanent: true },
+      { source: "/project-details", destination: "/our-work", permanent: true },
     ];
   },
 };

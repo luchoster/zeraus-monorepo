@@ -122,7 +122,7 @@ export function RotatingButton({ text, href, className, image, children }: { tex
           </text>
         </g>
       </AnimateRotation>
-      {img ? <Image className="btn-rotating__image" {...img} sizes="160px" /> : children}
+      {img ? <Image className="btn-rotating__image" {...img} aria-hidden="true" sizes="160px" /> : children}
     </a>
   );
 }
@@ -138,7 +138,7 @@ export function AvatarsGroup({ avatars, text, alignRight = false }: { avatars?: 
       <div className={`mxd-avatars${align}`}>
         {imgs[0] && (
           <div className="mxd-avatars__item small">
-            <Image {...imgs[0]} sizes="60px" />
+            <Image {...imgs[0]} aria-hidden="true" sizes="60px" />
           </div>
         )}
         <div className="mxd-avatars__item small bg-base-opp">
@@ -146,7 +146,7 @@ export function AvatarsGroup({ avatars, text, alignRight = false }: { avatars?: 
         </div>
         {imgs[1] && (
           <div className="mxd-avatars__item small">
-            <Image {...imgs[1]} sizes="60px" />
+            <Image {...imgs[1]} aria-hidden="true" sizes="60px" />
           </div>
         )}
       </div>
@@ -235,7 +235,7 @@ export function HeroVideo({ video, className }: { video: HeroData["dividerVideo"
   if (!video?.video && !video?.poster) return null;
   if (!video.video) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className={className} src={video.poster ?? undefined} alt="" />;
+    return <img className={className} src={video.poster ?? undefined} alt="" aria-hidden="true" />;
   }
   return (
     <video className={className} preload="auto" autoPlay loop muted playsInline poster={video.poster ?? undefined}>

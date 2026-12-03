@@ -9,6 +9,21 @@ export const caseStudiesSection = defineType({
   icon: CaseIcon,
   fieldsets: [sectionFieldset],
   fields: [
+    defineField({
+      name: 'layout',
+      title: 'Layout',
+      type: 'string',
+      description:
+        'Pinned: heading stays on the left while cards scroll on the right. Stack: full-width cards that slide over each other (calmer, static list when the visitor prefers reduced motion).',
+      options: {
+        list: [
+          { title: 'Pinned (heading left, cards right)', value: 'pinned' },
+          { title: 'Stack (full-width cards)', value: 'stack' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'pinned',
+    }),
     defineField({ name: 'heading', title: 'Heading', type: 'string', validation: (rule) => rule.required() }),
     defineField({ name: 'description', title: 'Description', type: 'simplePortableText' }),
     defineField({ name: 'cta', title: 'Button', type: 'link' }),
@@ -23,10 +38,14 @@ export const caseStudiesSection = defineType({
     ...sectionFields,
   ],
   preview: {
-    select: { title: 'heading', items: 'caseStudies' },
-    prepare({ title, items }) {
+    select: { title: 'heading', items: 'caseStudies', layout: 'layout' },
+    prepare({ title, items, layout }) {
       const count = Array.isArray(items) ? items.length : 0
-      return { title: title || 'Case studies', subtitle: count ? `Case studies · ${count}` : 'Case studies · featured' }
+      const kind = layout === 'stack' ? 'stack' : 'pinned'
+      return {
+        title: title || 'Case studies',
+        subtitle: `Case studies · ${count ? count : 'featured'} · ${kind}`,
+      }
     },
   },
 })

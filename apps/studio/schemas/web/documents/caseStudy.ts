@@ -97,7 +97,7 @@ export const caseStudy = defineType({
       title: 'Preview image',
       type: 'imageWithAlt',
       group: 'media',
-      description: 'Card image in lists and the pinned home section.',
+      description: 'Card image in lists and the Recent work section. Use a wide screenshot (16:9, at least 2400px across); the hotspot sets which part stays in view when the card is cropped.',
       validation: (rule) => rule.required(),
     }),
     defineField({ name: 'heroImage', title: 'Hero image', type: 'imageWithAlt', group: 'media' }),

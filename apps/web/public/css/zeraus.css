@@ -131,3 +131,164 @@ html[color-scheme="light"] .mxd-logo .zr-logo-img {
 .no-touch .mxd-services-cards-s__title h3 a:hover {
   opacity: 0.75;
 }
+
+/* ------------------------------------------------
+ * Recent work — full-width stacking cards (layout: "stack")
+ * ------------------------------------------------ */
+.work-stack .projects-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.work-stack .stack-item {
+  margin: 0;
+  list-style: none;
+}
+/* Readable title/tags over any screenshot */
+.work-stack .mxd-projects-stack__inner {
+  color: #fff;
+  background-color: var(--base-tint);
+}
+.work-stack .mxd-projects-stack__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.work-stack .mxd-projects-stack__inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.38) 38%, rgba(0, 0, 0, 0) 68%);
+}
+.work-stack .mxd-projects-stack__title,
+.work-stack .mxd-projects-stack__tags {
+  z-index: 2;
+}
+.work-stack__title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--_font-accent);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 4.6vw, 6.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.work-stack__tagline {
+  display: block;
+  margin-top: 0.8rem;
+  font-family: var(--_font-default);
+  font-size: clamp(1.6rem, 1.6vw, 2.2rem);
+  line-height: 1.35;
+  letter-spacing: 0;
+  opacity: 0.9;
+}
+.work-stack .mxd-projects-stack__inner:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -6px;
+}
+@media (max-width: 767px) {
+  .work-stack .projects-stack {
+    height: 520px;
+    min-height: 0;
+  }
+}
+
+/* Reduced motion: no pin, no sliding — a plain vertical list of the same cards */
+@media (prefers-reduced-motion: reduce) {
+  .work-stack .projects-stack {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+  .work-stack .stack-item {
+    position: relative;
+    height: 60vh;
+    min-height: 420px;
+    padding-bottom: 0;
+  }
+}
+
+
+/* Footer nav: wrap long labels and don't clip glyphs (Rayo's btn-anim
+   caption uses a fixed height and overflow:hidden, which cut off
+   "Lucho Suárez, Fractional CTO" and the tops of letters). */
+/* Space the Studio / Elsewhere groups so they don't run together */
+.footer-blocks__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+.footer-blocks__column,
+.footer-blocks__card,
+.footer-blocks__nav,
+.footer-nav,
+.footer-nav__item {
+  min-width: 0;
+  max-width: 100%;
+}
+.footer-nav__item {
+  display: block;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.footer-nav__link {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.2;
+  padding: 0.12em 0;
+}
+
+.footer-nav__link.btn-anim .btn-caption,
+.footer-nav__link .btn-caption {
+  display: block !important;
+  height: auto !important;
+  overflow: visible;
+  line-height: inherit;
+}
+
+
+/* Footer cards: no fixed height. The row is as tall as the column
+   with the most content; other columns stretch to match. */
+@media only screen and (min-width: 1200px) {
+  .mxd-footer__footer-blocks {
+    align-items: stretch;
+  }
+  .footer-blocks__column {
+    height: auto !important;
+    min-height: min-content;
+    align-items: stretch;
+  }
+  /* Single-card columns (Studio, Follow us) fill the row.
+     The middle column's two cards share that height.
+     flex-shrink: 0 so a stretched row never clips content. */
+  .footer-blocks__card,
+  .footer-blocks__card.fullheight-card,
+  .footer-blocks__card.fill-card {
+    height: auto !important;
+    flex: 1 0 auto;
+    min-height: min-content;
+    overflow: visible;
+  }
+}
+
+/* Space between a group title (Studio) and its first link (About) */
+.footer-blocks__nav > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.footer-blocks__nav .footer-nav:last-child {
+  padding-bottom: 0.2em;
+}

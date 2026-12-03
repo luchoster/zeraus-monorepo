@@ -20,7 +20,7 @@ export default function CtaSection({ section }: { section: SectionOf<"ctaSection
                 <p className="mxd-promo__title anim-uni-in-up">
                   {icon && (
                     <span className="mxd-promo__icon">
-                      <Image {...icon} sizes="150px" />
+                      <Image {...icon} aria-hidden="true" sizes="150px" />
                     </span>
                   )}
                   <RevealText as="span" className="mxd-promo__caption reveal-type">

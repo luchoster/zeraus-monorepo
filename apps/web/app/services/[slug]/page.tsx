@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Eyebrow, HeadlineTitle } from "@/components/sections/inner-hero/shared";
 import { RichText, SimpleText } from "@/components/sections/Text";
-import { imageProps, urlFor } from "@/sanity/image";
+import { imageProps } from "@/sanity/image";
+import { buildMetadata, describe } from "@/lib/seo";
 import { sanityFetch } from "@/sanity/live";
 import { SERVICE_BY_SLUG_QUERY, SERVICE_SLUGS_QUERY } from "@/sanity/queries";
 
@@ -32,17 +33,13 @@ export async function generateMetadata({
     stega: false,
   });
   if (!data) return {};
-  const seo = data.seo;
-  const og = seo?.ogImage?.asset
-    ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url()
-    : undefined;
-  return {
-    title: seo?.metaTitle ?? data.title ?? undefined,
-    description: seo?.metaDescription ?? undefined,
-    keywords: seo?.keywords ?? undefined,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: og ? { images: [{ url: og, width: 1200, height: 630 }] } : undefined,
-  };
+  return buildMetadata({
+    path: `/services/${slug}`,
+    title: data.title,
+    description: describe(data.excerpt),
+    seo: data.seo,
+    images: [data.cardImage, data.illustration, data.hoverImage],
+  });
 }
 
 export default async function ServiceDetailPage({

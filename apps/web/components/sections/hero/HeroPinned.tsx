@@ -114,7 +114,7 @@ export default function HeroPinned({ section }: { section: HeroData }) {
                           {img && <Image {...img} sizes="(max-width: 768px) 60vw, 30vw" />}
                           <div className="mxd-preview-hover">
                             <i className="mxd-preview-hover__icon icon-small">
-                              <Image alt="" src="/img/icons/icon-eye.svg" width={38} height={21} />
+                              <Image alt="" aria-hidden="true" src="/img/icons/icon-eye.svg" width={38} height={21} />
                             </i>
                           </div>
                         </div>

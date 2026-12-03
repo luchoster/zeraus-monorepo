@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { sanityFetch } from "@/sanity/live";
 import { PAGE_BY_SLUG_QUERY } from "@/sanity/queries";
-import { urlFor } from "@/sanity/image";
+import { buildMetadata } from "@/lib/seo";
 
 type PageData = NonNullable<Awaited<ReturnType<typeof loadPage>>>;
 
@@ -17,17 +17,11 @@ async function loadPage(slug: string) {
 
 export async function pageMetadata(slug: string): Promise<Metadata> {
   const data = await loadPage(slug);
-  const seo = data?.seo;
-  const og = seo?.ogImage?.asset
-    ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url()
-    : undefined;
-  return {
-    title: seo?.metaTitle ?? data?.title ?? undefined,
-    description: seo?.metaDescription ?? undefined,
-    keywords: seo?.keywords ?? undefined,
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: og ? { images: [{ url: og, width: 1200, height: 630 }] } : undefined,
-  };
+  return buildMetadata({
+    path: `/${slug}`,
+    title: data?.title,
+    seo: data?.seo,
+  });
 }
 
 /** Renders a Sanity `page` document (sections[]) by slug. */

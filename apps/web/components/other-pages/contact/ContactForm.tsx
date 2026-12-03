@@ -57,17 +57,6 @@ export default function ContactForm() {
                           id="contact-form"
                           onSubmit={handleSubmit(onSubmit)}
                         >
-                          {/* Hidden Required Fields */}
-                          <input
-                            type="hidden"
-                            name="project_name"
-                            defaultValue="Rayo Template"
-                          />
-                          <input
-                            type="hidden"
-                            name="admin_email"
-                            defaultValue="support@mixdesign.dev"
-                          />
                           <input
                             type="hidden"
                             name="form_subject"

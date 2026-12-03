@@ -9,8 +9,6 @@ const RESERVED = new Set([
   "services",
   "contact",
   "about-us",
-  "preview",
-  "hero-gallery",
   "api",
 ]);
 

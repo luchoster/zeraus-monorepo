@@ -71,10 +71,10 @@ const SECTIONS = /* groq */ `sections[]{
   _type == "imageDividerSection" => { image ${IMAGE}, parallaxScale },
   _type == "capabilitiesSection" => { heading, cta ${LINK}, services[]->${SERVICE_CARD} },
   _type == "caseStudiesSection" => {
-    layout, heading, description, cta ${LINK},
+    layout, heading, description, limit, cta ${LINK},
     "caseStudies": select(
       count(caseStudies) > 0 => caseStudies[]->${CASE_STUDY_CARD},
-      *[_type == "caseStudy" && featured == true] | order(order asc, _createdAt desc)[0...6]${CASE_STUDY_CARD}
+      *[_type == "caseStudy" && featured == true] | order(order asc, _createdAt desc)${CASE_STUDY_CARD}
     )
   },
   _type == "techStackSection" => {

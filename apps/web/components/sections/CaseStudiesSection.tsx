@@ -11,8 +11,17 @@ import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 type CaseStudiesSectionData = SectionOf<"caseStudiesSection">;
 type CaseStudyCard = NonNullable<NonNullable<CaseStudiesSectionData["caseStudies"]>[number]>;
 
+function visibleItems(section: CaseStudiesSectionData) {
+  const items = (section.caseStudies ?? []).filter(Boolean);
+  const limit = section.limit;
+  if (typeof limit === "number" && Number.isFinite(limit) && limit > 0) {
+    return items.slice(0, Math.floor(limit));
+  }
+  return items;
+}
+
 export default function CaseStudiesSection({ section }: { section: CaseStudiesSectionData }) {
-  const items = (section.caseStudies ?? []).filter(Boolean).slice(0, 6);
+  const items = visibleItems(section);
   if (items.length === 0) return null;
   if (section.layout === "stack") return <StackLayout section={section} items={items} />;
   return <PinnedLayout section={section} items={items} />;

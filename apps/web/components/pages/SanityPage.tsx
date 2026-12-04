@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import PageMain from "@/components/layout/PageMain";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { sanityFetch } from "@/sanity/live";
 import { PAGE_BY_SLUG_QUERY } from "@/sanity/queries";
-import { buildMetadata } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbNode, pageType, webPageNode } from "@/lib/jsonld";
+import { buildMetadata, resolveDescription, sectionsText, shareImageUrl } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 type PageData = NonNullable<Awaited<ReturnType<typeof loadPage>>>;
 
@@ -21,6 +25,7 @@ export async function pageMetadata(slug: string): Promise<Metadata> {
     path: `/${slug}`,
     title: data?.title,
     seo: data?.seo,
+    fallbackText: sectionsText(data?.sections),
   });
 }
 
@@ -39,9 +44,28 @@ export async function SanityPage({
     return null;
   }
 
+  const path = `/${slug}`;
+  const title = data.seo?.metaTitle ?? data.title;
+
   return (
-    <main id="mxd-page-content" className="mxd-page-content">
-      <SectionRenderer sections={data.sections} settings={data.settings ?? null} />
+    <PageMain>
+      <JsonLd
+        nodes={[
+          webPageNode({
+            path,
+            type: pageType(slug),
+            name: title,
+            description: resolveDescription(data.seo, { fallbackText: sectionsText(data.sections) }),
+            image: shareImageUrl(data.seo),
+            hasBreadcrumb: true,
+          }),
+          breadcrumbNode(path, [
+            { name: SITE_NAME, path: "/" },
+            { name: data.title ?? title, path },
+          ]),
+        ]}
+      />
+      <SectionRenderer sections={data.sections} settings={data.settings ?? null} title={data.title} />
       {process.env.NODE_ENV === "development" &&
         (!data.sections || data.sections.length === 0) && (
           <div className="mxd-section" style={{ padding: "160px 40px", textAlign: "center" }}>
@@ -49,7 +73,7 @@ export async function SanityPage({
             <p className="t-small t-muted">Add them under Website → Pages in the Studio.</p>
           </div>
         )}
-    </main>
+    </PageMain>
   );
 }
 

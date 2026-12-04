@@ -1,10 +1,10 @@
 import AnimatedButton from "@/components/animation/AnimatedButton";
-import { sectionAttrs } from "../types";
+import { SectionBlock } from "../types";
 import { SimpleText } from "../Text";
-import { HeroVideo, Mark, RotatingButton, Star60, ValueLists, WordMarquee, ctaHref, type HeroData } from "./shared";
+import { HeroTitle, HeroVideo, Mark, RotatingButton, Star60, ValueLists, WordMarquee, ctaHref, type HeroProps } from "./shared";
 
 /** Rayo hero 06 — background video, lists, description + rotating button, headline, marquee. */
-export default function HeroFreelancer({ section }: { section: HeroData }) {
+export default function HeroFreelancer({ section, level }: HeroProps) {
   const rotating = section.cta?.label ? (
     <RotatingButton text={section.cta.label} href={ctaHref(section.cta)} className="btn-rotating btn-rotating-blur-outline ver-04 permanent-desktop">
       <Star60 className="btn-rotating__image" fill="--accent" />
@@ -12,7 +12,7 @@ export default function HeroFreelancer({ section }: { section: HeroData }) {
   ) : null;
 
   return (
-    <div className="mxd-section" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.title)} className="mxd-section">
       <div className="mxd-hero-06">
         <div className="mxd-hero-06__wrap loading-wrap">
           <div className="mxd-hero-06__top">
@@ -37,7 +37,9 @@ export default function HeroFreelancer({ section }: { section: HeroData }) {
                     {rotating && <div className="hero-06-headline__btn loading__item">{rotating}</div>}
                   </div>
                   <div className="hero-06-headline__content">
-                    <h1 className="hero-06-headline__title">{section.title?.replace(/\n/g, " ")}</h1>
+                    <HeroTitle section={section} level={level} className="hero-06-headline__title">
+                      {section.title?.replace(/\n/g, " ")}
+                    </HeroTitle>
                     {section.marqueeItems && section.marqueeItems.length > 0 && (
                       <div className="mxd-hero-06__marquee loading__item">
                         <WordMarquee items={section.marqueeItems} className="marquee marquee-right--gsap permanent-desktop" />
@@ -54,13 +56,13 @@ export default function HeroFreelancer({ section }: { section: HeroData }) {
             </div>
             <div className="mxd-hero-06__more">
               <AnimatedButton text="Scroll for more" as="a" className="btn btn-line-medium btn-anim btn-anim-medium slide-down" href={ctaHref(section.cta, "#work")}>
-                <i className="ph-bold ph-arrow-elbow-right-down" />
+                <i className="ph-bold ph-arrow-elbow-right-down" aria-hidden="true" />
               </AnimatedButton>
             </div>
           </div>
           {rotating && <div className="mxd-hero-06__btn-mobile">{rotating}</div>}
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

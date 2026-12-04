@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Counter from "@/components/common/Counter";
 import { imageProps } from "@/sanity/image";
-import { Lines, sectionAttrs, type SectionOf } from "./types";
+import { Lines, SectionBlock, type SectionOf } from "./types";
 
 export default function StatsSection({ section }: { section: SectionOf<"statsSection"> }) {
   const stats = section.stats ?? [];
@@ -9,7 +9,7 @@ export default function StatsSection({ section }: { section: SectionOf<"statsSec
   const col = stats.length >= 4 ? 3 : stats.length === 3 ? 4 : 6;
 
   return (
-    <div className="mxd-section padding-default" {...sectionAttrs(section)}>
+    <SectionBlock section={section} className="mxd-section padding-default">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="mxd-stats-simple">
@@ -39,6 +39,6 @@ export default function StatsSection({ section }: { section: SectionOf<"statsSec
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

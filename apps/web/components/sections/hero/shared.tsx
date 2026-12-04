@@ -3,10 +3,21 @@ import VelocityMarquee from "@/components/animation/VelocityMarquee";
 import AnimateRotation from "@/components/animation/AnimateRotation";
 import { imageProps, type QueriedImage } from "@/sanity/image";
 import { resolveHref, type QueriedLink } from "@/lib/links";
-import type { SectionOf } from "../types";
+import { Heading, headingId, type HeadingLevel, type SectionOf } from "../types";
 
 export type HeroData = SectionOf<"heroSection">;
 export type HeroMediaItem = NonNullable<HeroData["media"]>[number];
+/** `level` is 1 for the first hero on a page and 2 for any hero after it. */
+export type HeroProps = { section: HeroData; level?: HeadingLevel };
+
+/** The hero headline: the page h1, or an h2 with the same look when another hero comes first. */
+export function HeroTitle({ section, level = 1, className, style, children }: HeroProps & { className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return (
+    <Heading level={level} look={1} id={headingId(section)} className={className} style={style}>
+      {children}
+    </Heading>
+  );
+}
 
 export const IDLE_CLASS: Record<string, string> = {
   move: "mxd-move",
@@ -19,7 +30,7 @@ export const IDLE_CLASS: Record<string, string> = {
 /** Rayo's 80×80 star used inside marquees. */
 export function Star80({ className }: { className?: string }) {
   return (
-    <svg className={className} version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="currentColor">
+    <svg className={className} aria-hidden="true" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="currentColor">
       <path
         fill="currentColor"
         d="M78.4,38.4c0,0-11.8,0-15.8,0c-1.6,0-4.8-0.2-7.1-0.8c-2.3-0.6-4.3-0.8-6.3-2.4c-2-1.2-3.5-3.2-4.7-4.8c-1.2-1.6-1.6-3.6-2-5.5c-0.3-1.5-0.7-4.3-0.8-5.9c-0.2-4.3,0-17.4,0-17.4C41.8,0.8,41,0,40.2,0s-1.6,0.8-1.6,1.6c0,0,0,13.1,0,17.4c0,1.6-0.6,4.3-0.8,5.9c-0.3,2-0.8,4-2,5.5c-1.2,2-2.8,3.6-4.7,4.8s-4,1.8-6.3,2.4c-1.9,0.5-4.7,0.6-6.7,0.8c-3.9,0.4-16.6,0-16.6,0C0.8,38.4,0,39.2,0,40c0,0.8,0.8,1.6,1.6,1.6c0,0,12.2,0,16.6,0c1.6,0,4.8,0.3,6.7,0.8c2.3,0.6,4.3,0.8,6.3,2.4c1.6,1.2,3.2,2.8,4.3,4.4c1.2,2,2.1,3.9,2.4,6.3c0.2,1.7,0.7,4.7,0.8,6.7c0.2,4,0,16.2,0,16.2c0,0.8,0.8,1.6,1.6,1.6s1.6-0.8,1.6-1.6c0,0,0-12.3,0-16.2c0-1.6,0.5-5.1,0.8-6.7c0.5-2.3,0.8-4.4,2.4-6.3c1.2-1.6,2.8-3.2,4.3-4.4c2-1.2,3.9-2,6.3-2.4c1.8-0.3,5.1-0.7,7.1-0.8c3.5-0.2,15.8,0,15.8,0c0.8,0,1.6-0.8,1.6-1.6C80,39.2,79.2,38.4,78.4,38.4C78.4,38.4,78.4,38.4,78.4,38.4z"
@@ -31,7 +42,7 @@ export function Star80({ className }: { className?: string }) {
 /** Rayo's 20×20 star used inside headlines. */
 export function Star20({ className }: { className?: string }) {
   return (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 20 20">
+    <svg className={className} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 20 20">
       <path d="M19.6,9.6h-3.9c-.4,0-1.8-.2-1.8-.2-.6,0-1.1-.2-1.6-.6-.5-.3-.9-.8-1.2-1.2-.3-.4-.4-.9-.5-1.4,0,0,0-1.1-.2-1.5V.4c0-.2-.2-.4-.4-.4s-.4.2-.4.4v4.4c0,.4-.2,1.5-.2,1.5,0,.5-.2,1-.5,1.4-.3.5-.7.9-1.2,1.2s-1,.5-1.6.6c0,0-1.2,0-1.7.2H.4c-.2,0-.4.2-.4.4s.2.4.4.4h4.1c.4,0,1.7.2,1.7.2.6,0,1.1.2,1.6.6.4.3.8.7,1.1,1.1.3.5.5,1,.6,1.6,0,0,0,1.3.2,1.7v4.1c0,.2.2.4.4.4s.4-.2.4-.4v-4.1c0-.4.2-1.7.2-1.7,0-.6.2-1.1.6-1.6.3-.4.7-.8,1.1-1.1.5-.3,1-.5,1.6-.6,0,0,1.3,0,1.8-.2h3.9c.2,0,.4-.2.4-.4s-.2-.4-.4-.4h0Z" />
     </svg>
   );
@@ -40,7 +51,7 @@ export function Star20({ className }: { className?: string }) {
 /** Rayo's 60×60 star icon (avatar group + rotating buttons). `fill` is a CSS variable name. */
 export function Star60({ className, fill = "--additional" }: { className?: string; fill?: string }) {
   return (
-    <svg className={className} version="1.1" xmlns="http://www.w3.org/2000/svg" width="60px" height="60px" viewBox="0 0 60 60">
+    <svg className={className} aria-hidden="true" version="1.1" xmlns="http://www.w3.org/2000/svg" width="60px" height="60px" viewBox="0 0 60 60">
       <path
         style={{ fill: `var(${fill})` }}
         d="M58.9,28.9c0,0-9.1,0.1-12.1,0c-1.3,0-5.3-0.5-5.3-0.5c-1.7-0.2-3.4-0.7-4.8-1.7c-1.4-1-2.7-2.3-3.6-3.7c-0.8-1.3-1.3-2.7-1.5-4.2c0,0-0.4-3.3-0.5-4.4c-0.2-3.3,0-13.1,0-13.1c0-0.6-0.5-1.1-1.1-1.1s-1.1,0.5-1.1,1.1c0,0,0.2,9.8,0,13.1c0,1.1-0.5,4.4-0.5,4.4c-0.2,1.5-0.6,3-1.5,4.2c-0.9,1.5-2.2,2.7-3.6,3.7s-3,1.5-4.7,1.7c0,0-3.7,0.4-5,0.5c-3.1,0.2-12.5,0-12.5,0C0.5,28.9,0,29.4,0,30s0.5,1.1,1.1,1.1c0,0,9.4-0.2,12.5,0c1.2,0,5,0.5,5,0.5c1.7,0.2,3.3,0.7,4.7,1.7c1.3,0.9,2.4,2,3.3,3.3c1,1.4,1.5,3.1,1.7,4.8c0,0,0.4,3.9,0.5,5.2c0.1,3,0,12.2,0,12.2c0,0.6,0.5,1.1,1.1,1.1s1.1-0.5,1.1-1.1c0,0-0.1-9.2,0-12.2c0-1.3,0.5-5.2,0.5-5.2c0.2-1.7,0.7-3.4,1.7-4.8c0.9-1.3,2-2.4,3.3-3.3c1.4-1,3.1-1.5,4.8-1.7c0,0,3.9-0.4,5.3-0.5c3-0.1,12.1,0,12.1,0c0.6,0,1.1-0.5,1.1-1.1s-0.5-1.1-1.1-1.1l0,0L58.9,28.9z"
@@ -102,9 +113,10 @@ export function RotatingButton({ text, href, className, image, children }: { tex
   const img = imageProps(image, 300, { alt: "" });
   const label = `${text} * ${text} * ${text} * `;
   return (
-    <a href={href ?? "#"} className={className}>
+    <a href={href ?? "#"} className={className} aria-label={text}>
       <AnimateRotation
         as="svg"
+        aria-hidden="true"
         version="1.1"
         xmlns="http://www.w3.org/2000/svg"
         xmlnsXlink="http://www.w3.org/1999/xlink"

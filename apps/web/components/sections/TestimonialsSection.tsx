@@ -5,14 +5,20 @@ import { Navigation, Pagination, Parallax } from "swiper/modules";
 import AnimatedButton from "@/components/animation/AnimatedButton";
 import { imageProps } from "@/sanity/image";
 import { SimpleText } from "./Text";
-import { sectionAttrs, type SectionOf } from "./types";
+import { Heading, SectionBlock, headingId, headingLevels, type SectionOf } from "./types";
 
 export default function TestimonialsSection({ section }: { section: SectionOf<"testimonialsSection"> }) {
   const items = (section.testimonials ?? []).filter(Boolean);
   if (items.length === 0) return null;
+  const level = headingLevels(Boolean(section.heading)).item;
 
   return (
-    <div className="mxd-section overflow-hidden padding-default" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section overflow-hidden padding-default">
+      {section.heading && (
+        <h2 id={headingId(section)} className="visually-hidden">
+          {section.heading}
+        </h2>
+      )}
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="testimonials-slider no-padding">
@@ -44,7 +50,7 @@ export default function TestimonialsSection({ section }: { section: SectionOf<"t
                                 </div>
                               )}
                               <div className="mxd-testimonials-photo__info">
-                                <h5 className="mxd-testimonials-photo__name">{t.author}</h5>
+                                <Heading level={level} look={5} className="mxd-testimonials-photo__name">{t.author}</Heading>
                                 {(t.role || t.company) && (
                                   <p className="mxd-testimonials-photo__position t-small">
                                     {t.role}
@@ -60,9 +66,9 @@ export default function TestimonialsSection({ section }: { section: SectionOf<"t
                                   </p>
                                 )}
                                 {t.rating ? (
-                                  <div className="mxd-testimonials-photo__rating">
+                                  <div className="mxd-testimonials-photo__rating" role="img" aria-label={`${t.rating} out of 5 stars`}>
                                     {Array.from({ length: t.rating }).map((_, i) => (
-                                      <i className="ph-fill ph-star" key={i} />
+                                      <i className="ph-fill ph-star" aria-hidden="true" key={i} />
                                     ))}
                                   </div>
                                 ) : null}
@@ -72,7 +78,7 @@ export default function TestimonialsSection({ section }: { section: SectionOf<"t
                               <SimpleText value={t.quote} className="t-large" />
                               {t.caseStudy?.slug && (
                                 <AnimatedButton text="Project Page" className="btn btn-anim btn-default btn-small btn-opposite slide-right-up" href={`/our-work/${t.caseStudy.slug}`}>
-                                  <i className="ph ph-arrow-up-right" />
+                                  <i className="ph ph-arrow-up-right" aria-hidden="true" />
                                 </AnimatedButton>
                               )}
                             </div>
@@ -92,23 +98,23 @@ export default function TestimonialsSection({ section }: { section: SectionOf<"t
               })}
               {items.length > 1 && (
                 <div className="swiper-testimonials__controls">
-                  <div className="swiper-button-prev mxd-slider-btn mxd-slider-btn-round-prev">
+                  <button type="button" className="swiper-button-prev mxd-slider-btn mxd-slider-btn-round-prev zr-btn-reset" aria-label="Previous testimonial">
                     <span className="btn btn-round btn-round-small btn-outline slide-left anim-no-delay">
-                      <i className="ph ph-arrow-left" />
+                      <i className="ph ph-arrow-left" aria-hidden="true" />
                     </span>
-                  </div>
+                  </button>
                   <div className="swiper-pagination mxd-swiper-pagination-fraction" />
-                  <div className="swiper-button-next mxd-slider-btn mxd-slider-btn-round-next">
+                  <button type="button" className="swiper-button-next mxd-slider-btn mxd-slider-btn-round-next zr-btn-reset" aria-label="Next testimonial">
                     <span className="btn btn-round btn-round-small btn-outline slide-right anim-no-delay">
-                      <i className="ph ph-arrow-right" />
+                      <i className="ph ph-arrow-right" aria-hidden="true" />
                     </span>
-                  </div>
+                  </button>
                 </div>
               )}
             </Swiper>
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

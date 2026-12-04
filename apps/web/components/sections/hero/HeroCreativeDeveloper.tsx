@@ -5,15 +5,15 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AnimatedButton from "@/components/animation/AnimatedButton";
 import Counter from "@/components/common/Counter";
-import { Lines, sectionAttrs } from "../types";
+import { Lines, SectionBlock } from "../types";
 import { SimpleText } from "../Text";
-import { Mark, Tags, WordMarquee, ctaHref, heroImages, type HeroData } from "./shared";
+import { HeroTitle, Mark, Tags, WordMarquee, ctaHref, heroImages, type HeroProps } from "./shared";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /** Rayo hero 07 — big title, bright marquee, circle image with counters, description + tags. */
-export default function HeroCreativeDeveloper({ section }: { section: HeroData }) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
+export default function HeroCreativeDeveloper({ section, level }: HeroProps) {
+  const rootRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!rootRef.current) return;
@@ -33,11 +33,13 @@ export default function HeroCreativeDeveloper({ section }: { section: HeroData }
   const stats = (section.stats ?? []).slice(0, 2);
 
   return (
-    <div className="mxd-section" ref={rootRef} {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.title)} className="mxd-section" ref={rootRef}>
       <div className="mxd-hero-07">
         <div className="mxd-hero-07__wrap loading-wrap">
           <div className="mxd-hero-07__top">
-            <h1 className="mxd-hero-07__title">{section.title?.replace(/\n/g, " ")}</h1>
+            <HeroTitle section={section} level={level} className="mxd-hero-07__title">
+              {section.title?.replace(/\n/g, " ")}
+            </HeroTitle>
             {section.marqueeItems && section.marqueeItems.length > 0 && (
               <div className="mxd-hero-07__marquee loading__item">
                 <WordMarquee items={section.marqueeItems} className="marquee marquee-right--gsap bright" />
@@ -96,12 +98,12 @@ export default function HeroCreativeDeveloper({ section }: { section: HeroData }
           </div>
           <div className="mxd-hero-07__more loading__fade">
             <AnimatedButton text={section.cta?.label || "Scroll for more"} as="a" className="btn btn-line-default btn-anim slide-down" href={ctaHref(section.cta, "#work")}>
-              <i className="ph-bold ph-arrow-elbow-right-down" />
+              <i className="ph-bold ph-arrow-elbow-right-down" aria-hidden="true" />
             </AnimatedButton>
           </div>
           <div className="mxd-hero-07__tl-trigger" />
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

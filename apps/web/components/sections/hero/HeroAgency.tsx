@@ -1,17 +1,17 @@
 import Image from "next/image";
 import VideoModalButton from "@/components/common/VideoModalButton";
-import { sectionAttrs, type PageSettings } from "../types";
+import { SectionBlock, type PageSettings } from "../types";
 import { SimpleText } from "../Text";
-import { HeroVideo, RotatingButton, Star80, TitleRows, WordMarquee, ctaHref, heroImages, type HeroData } from "./shared";
+import { HeroTitle, HeroVideo, RotatingButton, Star80, TitleRows, WordMarquee, ctaHref, heroImages, type HeroProps } from "./shared";
 
 /** Rayo hero 01 — floating images, word marquee, rotating button, socials, video card. */
-export default function HeroAgency({ section, settings }: { section: HeroData; settings: PageSettings }) {
+export default function HeroAgency({ section, level, settings }: HeroProps & { settings: PageSettings }) {
   const images = heroImages(section.media, 700).slice(0, 3);
   const defaultIdle = ["mxd-pulse", "mxd-move", "mxd-rotate"];
   const socials = settings?.socialLinks ?? [];
 
   return (
-    <div className="mxd-section mxd-hero-section mxd-hero-fullheight" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.title)} className="mxd-section mxd-hero-section mxd-hero-fullheight">
       <div className="mxd-hero-01">
         <div className="mxd-hero-01__wrap loading-wrap">
           <div className="mxd-hero-01__top">
@@ -30,9 +30,9 @@ export default function HeroAgency({ section, settings }: { section: HeroData; s
                   <WordMarquee items={section.marqueeItems} oneLine={false} />
                 </div>
               )}
-              <h1 className="hero-01-title">
+              <HeroTitle section={section} level={level} className="hero-01-title">
                 <TitleRows text={section.title} prefix="hero-01-title" starBeforeLast />
-              </h1>
+              </HeroTitle>
             </div>
           </div>
           <div className="mxd-hero-01__bottom">
@@ -53,10 +53,10 @@ export default function HeroAgency({ section, settings }: { section: HeroData; s
               {socials.length > 0 && (
                 <div className="mxd-hero-01__data-socials loading__fade">
                   <ul>
-                    {socials.slice(0, 4).map((s) => (
+                    {socials.filter((s) => s.url).slice(0, 4).map((s) => (
                       <li key={s._key}>
                         <Star80 />
-                        <a href={s.url ?? "#"} target="_blank" rel="noopener noreferrer">
+                        <a href={s.url ?? undefined} target="_blank" rel="noopener noreferrer">
                           {s.label || s.platform}
                         </a>
                       </li>
@@ -78,6 +78,6 @@ export default function HeroAgency({ section, settings }: { section: HeroData; s
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

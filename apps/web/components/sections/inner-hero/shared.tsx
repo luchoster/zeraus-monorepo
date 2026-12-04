@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { QueriedImage } from "@/sanity/image";
 import type { QueriedLink } from "@/lib/links";
-import { Lines } from "../types";
+import { Heading, Lines, type HeadingLevel } from "../types";
 
 export type InnerHeroVariant =
   | "services"
@@ -82,6 +82,7 @@ export function titleDecorationClass(decoration?: string | null) {
 export function PointStar() {
   return (
     <svg
+      aria-hidden="true"
       version="1.1"
       xmlns="http://www.w3.org/2000/svg"
       x="0px"
@@ -122,22 +123,31 @@ export function HeadlineTitle({
   decoration,
   className = "",
   asTyped,
+  level = 1,
+  id,
 }: {
   title?: string | null;
   decoration?: string | null;
   className?: string;
   asTyped?: ReactNode;
+  /** 1 for the page headline; 2 keeps the same look when another hero already holds the h1. */
+  level?: HeadingLevel;
+  id?: string;
 }) {
   const deco = titleDecorationClass(decoration);
   const classes = ["inner-headline__title", deco, className].filter(Boolean).join(" ");
   if (asTyped) {
-    return <h1 className={classes}>{asTyped}</h1>;
+    return (
+      <Heading level={level} look={1} id={id} className={classes}>
+        {asTyped}
+      </Heading>
+    );
   }
   if (!title) return null;
   return (
-    <h1 className={classes}>
+    <Heading level={level} look={1} id={id} className={classes}>
       <Lines text={title} />
-    </h1>
+    </Heading>
   );
 }
 

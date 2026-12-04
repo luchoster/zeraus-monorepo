@@ -1,4 +1,5 @@
 import VelocityMarquee from "@/components/animation/VelocityMarquee";
+import PageMain from "@/components/layout/PageMain";
 import Link from "next/link";
 import { Metadata } from "next";
 
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 export default function NotFoundPage() {
   return (
     <>
-      <main id="mxd-page-content" className="mxd-page-content">
+      <PageMain>
+        <h1 className="visually-hidden">Page not found</h1>
         <div className="mxd-section mxd-section-fullscreen">
           <div className="mxd-container grid-container fullwidth-container fullscreen-container loading-wrap">
             <div className="mxd-block fullscreen-block">
@@ -43,7 +45,7 @@ export default function NotFoundPage() {
                           <span className="btn-caption">
                             Let&apos;s Go Home
                           </span>
-                          <i className="ph-bold ph-arrow-up-right" />
+                          <i className="ph-bold ph-arrow-up-right" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
@@ -62,6 +64,7 @@ export default function NotFoundPage() {
                       <p className="marquee__text text-xl">404</p>
                       <div className="marquee__image image-xl">
                         <svg
+                          aria-hidden="true"
                           version="1.1"
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 80 80"
@@ -87,7 +90,7 @@ export default function NotFoundPage() {
             </div>
           </div>
         </div>
-      </main>
+      </PageMain>
     </>
   );
 }

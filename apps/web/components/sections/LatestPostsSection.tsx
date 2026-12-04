@@ -5,14 +5,14 @@ import BackgroundParallax from "@/components/animation/BackgroundParallax";
 import { backgroundUrl } from "@/sanity/image";
 import { CmsButton } from "./CmsLink";
 import { SimpleText } from "./Text";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type SectionOf } from "./types";
 
 export default function LatestPostsSection({ section }: { section: SectionOf<"latestPostsSection"> }) {
   const posts = (section.posts ?? []).filter(Boolean).slice(0, 3);
   if (posts.length === 0) return null;
 
   return (
-    <div className="mxd-section padding-blog" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section padding-blog">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="mxd-section-title pre-grid">
@@ -20,9 +20,11 @@ export default function LatestPostsSection({ section }: { section: SectionOf<"la
               <div className="row g-0">
                 <div className="col-12 col-xl-5 mxd-grid-item no-margin">
                   <div className="mxd-section-title__hrtitle">
-                    <RevealText as="h2" className="reveal-type anim-uni-in-up">
-                      {section.heading}
-                    </RevealText>
+                    {section.heading && (
+                      <RevealText as="h2" id={headingId(section)} className="reveal-type anim-uni-in-up">
+                        {section.heading}
+                      </RevealText>
+                    )}
                   </div>
                 </div>
                 <div className="col-12 col-xl-4 mxd-grid-item no-margin">
@@ -50,10 +52,10 @@ export default function LatestPostsSection({ section }: { section: SectionOf<"la
                   const bg = backgroundUrl(post.coverImage, 1000);
                   return (
                     <div key={post._id} className="col-12 col-xl-4 mxd-blog-preview__item mxd-grid-item animate-card-3">
-                      <Link className="mxd-blog-preview__media" href={href}>
+                      <Link className="mxd-blog-preview__media" href={href} aria-label={post.title ?? undefined}>
                         <BackgroundParallax className="mxd-blog-preview__image parallax-img-small" style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
                         <div className="mxd-preview-hover">
-                          <i className="mxd-preview-hover__icon">
+                          <i className="mxd-preview-hover__icon" aria-hidden="true">
                             <Image alt="" aria-hidden="true" src="/img/icons/icon-eye.svg" width={38} height={21} />
                           </i>
                         </div>
@@ -80,6 +82,6 @@ export default function LatestPostsSection({ section }: { section: SectionOf<"la
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

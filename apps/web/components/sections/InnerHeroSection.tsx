@@ -7,7 +7,7 @@ import AnimatedButton from "@/components/animation/AnimatedButton";
 import TypedText from "@/components/common/TypedText";
 import { backgroundUrl, imageProps } from "@/sanity/image";
 import { resolveHref, linkTarget } from "@/lib/links";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type HeadingLevel, type SectionOf } from "./types";
 import {
   Eyebrow,
   HeadlineText,
@@ -37,9 +37,12 @@ function TeamExtras({ section }: { section: InnerHeroData }) {
               className="btn-rotating btn-rotating-blur-outline ver-02"
               href={href}
               target={linkTarget(section.rotatingCtaLink)}
+              rel={linkTarget(section.rotatingCtaLink) === "_blank" ? "noopener noreferrer" : undefined}
+              aria-label={section.rotatingCtaText ?? undefined}
             >
               <AnimateRotation
                 as="svg"
+                aria-hidden="true"
                 version="1.1"
                 id="scrollDown"
                 xmlns="http://www.w3.org/2000/svg"
@@ -74,7 +77,7 @@ function TeamExtras({ section }: { section: InnerHeroData }) {
             <BackgroundParallax
               className="mxd-divider__image parallax-img"
               style={{ backgroundImage: `url(${dividerUrl})` }}
-              role="img"
+              role={section.dividerImage?.alt ? "img" : undefined}
               aria-label={section.dividerImage?.alt ?? undefined}
             />
           </div>
@@ -137,7 +140,7 @@ function ValuesBlock({ section }: { section: InnerHeroData }) {
                     <BackgroundParallax
                       className="mxd-values__image image-large-desktop parallax-img-small"
                       style={{ backgroundImage: `url(${leftUrl})` }}
-                      role="img"
+                      role={section.imageLeft?.alt ? "img" : undefined}
                       aria-label={section.imageLeft?.alt ?? undefined}
                     />
                   </div>
@@ -148,7 +151,7 @@ function ValuesBlock({ section }: { section: InnerHeroData }) {
                       <BackgroundParallax
                         className="mxd-values__image image-small-desktop parallax-img-small"
                         style={{ backgroundImage: `url(${rightUrl})` }}
-                        role="img"
+                        role={section.imageRight?.alt ? "img" : undefined}
                         aria-label={section.imageRight?.alt ?? undefined}
                       />
                     )}
@@ -270,10 +273,9 @@ function ProjectBody({ section }: { section: InnerHeroData }) {
   );
 }
 
-export default function InnerHeroSection({ section }: { section: InnerHeroData }) {
+export default function InnerHeroSection({ section, level = 1 }: { section: InnerHeroData; level?: HeadingLevel }) {
   const variant = (section.variant ?? "services") as InnerHeroVariant;
   const pad = sectionPadding(variant, section.paddingClass);
-  const attrs = sectionAttrs(section);
   const typed = (section.typedLines ?? []).filter(Boolean);
   const useTyped = variant === "aboutMe" && typed.length > 0;
   const mailto =
@@ -286,7 +288,7 @@ export default function InnerHeroSection({ section }: { section: InnerHeroData }
 
   return (
     <>
-      <div className={`mxd-section mxd-section-inner-headline ${pad}`.trim()} {...attrs}>
+      <SectionBlock section={section} labelled={useTyped || Boolean(section.title)} className={`mxd-section mxd-section-inner-headline ${pad}`.trim()}>
         <div className="mxd-container grid-container">
           <div className="mxd-block loading-wrap">
             <div className="container-fluid px-0">
@@ -305,7 +307,7 @@ export default function InnerHeroSection({ section }: { section: InnerHeroData }
                         className="btn btn-anim btn-line-small btn-muted slide-right-up"
                         href={section.projectUrl!}
                       >
-                        <i className="ph ph-arrow-up-right" />
+                        <i className="ph ph-arrow-up-right" aria-hidden="true" />
                       </AnimatedButton>
                     </div>
                   </div>
@@ -329,11 +331,13 @@ export default function InnerHeroSection({ section }: { section: InnerHeroData }
                               : "loading__item"
                         }
                         asTyped={useTyped ? <TypedText strings={typed} /> : undefined}
+                        level={level}
+                        id={headingId(section)}
                       />
                       {mailto && (
                         <a className="btn btn-line-headline slide-right-up anim-no-delay" href={mailto}>
                           <span className="btn-caption">{section.mailtoLabel}</span>
-                          <i className="ph-bold ph-arrow-up-right" />
+                          <i className="ph-bold ph-arrow-up-right" aria-hidden="true" />
                         </a>
                       )}
                       {variant !== "project" && (
@@ -351,7 +355,7 @@ export default function InnerHeroSection({ section }: { section: InnerHeroData }
             </div>
           </div>
         </div>
-      </div>
+      </SectionBlock>
       {variant === "team" && <TeamExtras section={section} />}
       {variant === "aboutStudio" && <ValuesBlock section={section} />}
     </>

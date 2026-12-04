@@ -1,18 +1,18 @@
 import RevealText from "@/components/animation/RevealText";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type SectionOf } from "./types";
 
 export default function CreditsSection({ section }: { section: SectionOf<"creditsSection"> }) {
   const items = section.items ?? [];
   if (items.length === 0) return null;
   return (
-    <div className="mxd-section padding-default" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled className="mxd-section padding-default">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="container-fluid px-0">
             <div className="row gx-0">
               <div className="col-12 col-xl-5 mxd-grid-item no-margin">
                 <div className="mxd-block__name">
-                  <RevealText as="h2" className="reveal-type anim-uni-in-up">
+                  <RevealText as="h2" id={headingId(section)} className="reveal-type anim-uni-in-up">
                     {section.heading ?? "Credits"}
                   </RevealText>
                 </div>
@@ -38,6 +38,6 @@ export default function CreditsSection({ section }: { section: SectionOf<"credit
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

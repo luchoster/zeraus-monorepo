@@ -1,14 +1,14 @@
 import Image from "next/image";
 import RevealText from "@/components/animation/RevealText";
 import { imageProps } from "@/sanity/image";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type SectionOf } from "./types";
 
 export default function TechStackSection({ section }: { section: SectionOf<"techStackSection"> }) {
   const items = (section.items ?? []).filter(Boolean);
   if (items.length === 0) return null;
 
   return (
-    <div className="mxd-section padding-grid-pre-mtext" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section padding-grid-pre-mtext">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="container-fluid px-0">
@@ -18,11 +18,13 @@ export default function TechStackSection({ section }: { section: SectionOf<"tech
                   <div className="container-fluid p-0">
                     <div className="row g-0">
                       <div className="col-12">
-                        <div className="mxd-section-title__title">
-                          <RevealText as="h2" className="reveal-type">
-                            {section.heading}
-                          </RevealText>
-                        </div>
+                        {section.heading && (
+                          <div className="mxd-section-title__title">
+                            <RevealText as="h2" id={headingId(section)} className="reveal-type">
+                              {section.heading}
+                            </RevealText>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -33,7 +35,8 @@ export default function TechStackSection({ section }: { section: SectionOf<"tech
                   <div className="container-fluid p-0">
                     <div className="row g-0">
                       {items.map((t) => {
-                        const logo = imageProps(t.logo, 256, { alt: `${t.name} logo` });
+                        // Decorative: the name is printed next to the logo.
+                        const logo = imageProps(t.logo, 256, { alt: "" });
                         const card = (
                           <div className="mxd-tech-stack-cards__inner">
                             <div className="mxd-tech-stack-cards__logo">{logo && <Image {...logo} sizes="128px" />}</div>
@@ -45,7 +48,7 @@ export default function TechStackSection({ section }: { section: SectionOf<"tech
                         return (
                           <div key={t._id} className="col-12 col-md-6 col-xxl-4 mxd-tech-stack-cards__item mxd-grid-item animate-card-3">
                             {t.url ? (
-                              <a href={t.url} target="_blank" rel="noopener noreferrer">
+                              <a href={t.url} target="_blank" rel="noopener noreferrer" aria-label={t.name ?? undefined}>
                                 {card}
                               </a>
                             ) : (
@@ -62,6 +65,6 @@ export default function TechStackSection({ section }: { section: SectionOf<"tech
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

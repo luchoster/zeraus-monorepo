@@ -1,7 +1,7 @@
 import RevealText from "@/components/animation/RevealText";
 import ContactForm from "@/components/other-pages/contact/ContactForm";
 import { SimpleText } from "./Text";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type SectionOf } from "./types";
 
 /**
  * Phase 3 (docs/SCHEMA_PLAN.md §5.5) replaces these with API routes writing to Sanity.
@@ -11,7 +11,7 @@ export default function FormSection({ section }: { section: SectionOf<"formSecti
   return (
     <>
       {(section.heading || section.intro) && (
-        <div className="mxd-section padding-pre-title" {...sectionAttrs(section)}>
+        <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section padding-pre-title">
           <div className="mxd-container grid-container">
             <div className="mxd-block">
               <div className="container-fluid px-0">
@@ -20,7 +20,7 @@ export default function FormSection({ section }: { section: SectionOf<"formSecti
                   <div className="col-12 col-xl-8 mxd-grid-item no-margin">
                     <div className="mxd-block__paragraph">
                       {section.heading && (
-                        <RevealText as="h2" className="reveal-type anim-uni-in-up">
+                        <RevealText as="h2" id={headingId(section)} className="reveal-type anim-uni-in-up">
                           {section.heading}
                         </RevealText>
                       )}
@@ -31,9 +31,9 @@ export default function FormSection({ section }: { section: SectionOf<"formSecti
               </div>
             </div>
           </div>
-        </div>
+        </SectionBlock>
       )}
-      {section.form === "contact" && <ContactForm />}
+      {section.form === "contact" && <ContactForm labelledBy={section.heading ? headingId(section) : undefined} />}
       {section.form !== "contact" && process.env.NODE_ENV === "development" && (
         <div className="mxd-section padding-default" style={{ textAlign: "center", opacity: 0.6 }}>
           <p className="t-small">[{section.form} form — wired in phase 3]</p>

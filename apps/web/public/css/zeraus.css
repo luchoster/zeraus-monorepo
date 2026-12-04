@@ -514,3 +514,147 @@ html .Toastify__toast--error .Toastify__progress-bar,
 html .Toastify__progress-bar--error {
   background: var(--zr-toast-error);
 }
+
+/* ------------------------------------------------
+ * Heading looks: a heading keeps the theme's type scale when its level changes
+ * (type-h6 on an h3 looks like the theme h6). Specificity stays at one tag, so
+ * component rules still win.
+ * ------------------------------------------------ */
+:is(h1, h2, h3, h4, h5, h6):where(.type-h1) {
+  font: normal var(--fw-medium) 6rem/1.1 var(--_font-accent);
+  letter-spacing: -0.06rem;
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h2) {
+  font: normal var(--fw-medium) 4.4rem/1.1 var(--_font-accent);
+  letter-spacing: -0.06rem;
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h3) {
+  font: normal var(--fw-medium) 3.6rem/1.2 var(--_font-accent);
+  letter-spacing: normal;
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h4) {
+  font: normal var(--fw-medium) 3rem/1.2 var(--_font-accent);
+  letter-spacing: normal;
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h5) {
+  font: normal var(--fw-medium) 2.6rem/1.2 var(--_font-accent);
+  letter-spacing: normal;
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h6) {
+  font: normal var(--fw-medium) 2.2rem/1.2 var(--_font-accent);
+  letter-spacing: normal;
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h5, .type-h6) a {
+  color: var(--t-bright);
+}
+:is(h1, h2, h3, h4, h5, h6):where(.type-h3, .type-h5, .type-h6).opposite,
+:is(h1, h2, h3, h4, h5, h6):where(.type-h5, .type-h6).opposite a {
+  color: var(--t-opp-bright);
+}
+@media only screen and (min-width: 768px) {
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h1) {
+    font-size: 8rem;
+  }
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h2) {
+    font-size: 7rem;
+  }
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h3) {
+    font-size: 5rem;
+  }
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h5) {
+    font-size: 3.4rem;
+  }
+}
+@media only screen and (min-width: 1200px) {
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h1) {
+    font-size: 10rem;
+  }
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h4) {
+    font-size: 4.4rem;
+  }
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h6) {
+    font-size: 3rem;
+  }
+}
+@media only screen and (min-width: 1600px) {
+  :is(h1, h2, h3, h4, h5, h6):where(.type-h1) {
+    font-size: 12rem;
+  }
+}
+/* Theme rules written against a tag, repeated for the look class */
+.hero-08-headline__title .type-h1 {
+  color: var(--nl-white);
+}
+.mxd-services-cards-s__title .type-h3 {
+  font-size: 3.6rem;
+}
+.mxd-services-cards-s__title .type-h3 a,
+.mxd-grid-item .type-h3 a,
+.mxd-grid-item .type-h4 a {
+  color: inherit;
+  text-decoration: none;
+}
+.no-touch .mxd-services-cards-s__title .type-h3 a:hover {
+  opacity: 0.75;
+}
+@media only screen and (min-width: 1200px) {
+  .mxd-services-cards-s__title .type-h3 {
+    font-size: 4rem;
+  }
+}
+@media only screen and (min-width: 1600px) {
+  .mxd-services-cards-s__title .type-h3 {
+    font-size: 5rem;
+  }
+}
+
+/* ------------------------------------------------
+ * Landmarks and controls
+ * ------------------------------------------------ */
+.zr-skip-link:focus {
+  position: fixed;
+  top: 1.2rem;
+  left: 1.2rem;
+  z-index: 10000;
+  padding: 1rem 1.6rem;
+  border-radius: var(--_radius-s, 0.8rem);
+  background: var(--base-opp);
+  color: var(--t-opp-bright);
+  font: normal var(--fw-medium) 1.6rem/1.2 var(--_font-default);
+}
+#mxd-page-content:focus {
+  outline: none;
+}
+/* Native buttons standing in for the theme's clickable divs and links */
+button:where(.zr-btn-reset) {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+button.zr-btn-reset:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+button.mxd-accordion__title {
+  width: 100%;
+}
+/* The stacked work block has no box of its own; keep it that way as a <section> */
+section.work-stack {
+  position: static;
+  width: auto;
+  min-width: 0;
+}

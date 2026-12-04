@@ -49,7 +49,7 @@ function PointIcon() {
       height="20px"
       viewBox="0 0 20 20"
       fill="currentColor"
-      aria-hidden
+      aria-hidden="true"
     >
       <path
         fill="currentColor"
@@ -126,7 +126,7 @@ export default function Footer2({
       <div className="mxd-footer__footer-blocks">
         <div className="footer-blocks__column animate-card-3">
           <div className="footer-blocks__card fullheight-card">
-            <div className="footer-blocks__nav">
+            <nav className="footer-blocks__nav" aria-label="Footer">
               {groups.map((group, groupIdx) => {
                 const links = (group?.links ?? []).filter(Boolean) as FooterLink[];
                 if (!links.length) return null;
@@ -153,7 +153,7 @@ export default function Footer2({
                   </div>
                 );
               })}
-            </div>
+            </nav>
             {legalLinks.length > 0 ? (
               <div className="footer-blocks__links anim-uni-in-up">
                 {legalLinks.map((item, idx) => {
@@ -170,7 +170,7 @@ export default function Footer2({
                       href={href}
                       target={target}
                     >
-                      <i className="ph ph-arrow-right" />
+                      <i className="ph ph-arrow-right" aria-hidden="true" />
                     </AnimatedButton>
                   );
                 })}
@@ -245,7 +245,7 @@ export default function Footer2({
             <div className="footer-blocks__links anim-uni-in-up">
               <p className="t-xsmall t-muted">
                 <span className="no-effect">{copyrightLine}</span>
-                <i className="ph-bold ph-copyright" />
+                <i className="ph-bold ph-copyright" aria-hidden="true" />
                 {year}
               </p>
             </div>

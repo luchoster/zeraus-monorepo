@@ -38,13 +38,16 @@ export default function ScrollTop() {
       id="to-top"
       className={`btn btn-to-top slide-up`}
       onClick={handleScrollToTop}
+      aria-label="Back to top"
+      aria-hidden={visible ? undefined : true}
+      tabIndex={visible ? undefined : -1}
       style={{
         opacity: visible ? 1 : 0,
         visibility: visible ? "inherit" : "hidden",
         pointerEvents: visible ? "auto" : "none",
       }}
     >
-      <i className="ph ph-arrow-up" />
+      <i className="ph ph-arrow-up" aria-hidden="true" />
     </a>
   );
 }

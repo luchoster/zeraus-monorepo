@@ -69,11 +69,16 @@ export default function AnimatedButton<As extends ElementType = "div">(
     setIsMounted(true);
   }, []);
 
+  // Only links and buttons take an accessible name; other tags read their own text
+  const isInteractive = Boolean(href) || Tag === "a" || Tag === "button";
+
   // Build props based on tag type
   const tagProps = {
     className: `btn-anim ${className}`,
-    "aria-label": text,
-    ...(href && !isInternalLink ? { href, target } : {}),
+    ...(isInteractive ? { "aria-label": text } : {}),
+    ...(href && !isInternalLink
+      ? { href, target, rel: target === "_blank" ? "noopener noreferrer" : undefined }
+      : {}),
     ...(isInternalLink ? { href } : {}),
     ...rest,
   };

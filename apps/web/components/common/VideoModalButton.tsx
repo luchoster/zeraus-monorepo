@@ -17,8 +17,8 @@ export default function VideoModalButton({
 
   return (
     <>
-      <button onClick={() => setIsOpen(true)} className={buttonClassName}>
-        <i className={iconClassName} />
+      <button type="button" onClick={() => setIsOpen(true)} className={buttonClassName} aria-label="Play video" aria-haspopup="dialog">
+        <i className={iconClassName} aria-hidden="true" />
       </button>
       <VideoModal videoSrc={videoSrc} open={isOpen} setOpen={setIsOpen} />
     </>

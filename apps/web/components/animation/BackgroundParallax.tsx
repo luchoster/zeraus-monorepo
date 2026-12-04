@@ -14,6 +14,9 @@ type UkiyoBgProps<T extends HtmlTag = "div"> = {
   willChange?: boolean; // default true
   wrapperClass?: string; // optional ukiyo wrapper class
   children?: React.ReactNode;
+  role?: React.AriaRole;
+  "aria-label"?: string;
+  "aria-hidden"?: boolean | "true" | "false";
 } & Omit<React.ComponentPropsWithoutRef<T>, "as" | "className">;
 
 const BackgroundParallax = <T extends HtmlTag = "div">({
@@ -25,6 +28,9 @@ const BackgroundParallax = <T extends HtmlTag = "div">({
   willChange = true,
   wrapperClass,
   children,
+  role,
+  "aria-label": ariaLabel,
+  "aria-hidden": ariaHidden,
 }: UkiyoBgProps<T>) => {
   const elRef = useRef<HTMLElement | null>(null);
   const styleRef = useRef(style);
@@ -56,7 +62,7 @@ const BackgroundParallax = <T extends HtmlTag = "div">({
   }, [scale, speed, willChange, wrapperClass]);
 
   return (
-    <Tag ref={elRef} className={className} style={style}>
+    <Tag ref={elRef} className={className} style={style} role={role} aria-label={ariaLabel} aria-hidden={ariaHidden}>
       {children}
     </Tag>
   );

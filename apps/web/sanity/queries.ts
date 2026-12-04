@@ -182,3 +182,18 @@ export const SITEMAP_QUERY = defineQuery(/* groq */ `{
   "caseStudies": *[_type == "caseStudy" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, _updatedAt },
   "services": *[_type == "service" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, _updatedAt }
 }`);
+
+/** Plain-text index of the published, indexable site for /llms.txt. */
+export const LLMS_QUERY = defineQuery(/* groq */ `{
+  "settings": *[_id == "siteSettings"][0]{ title, tagline, contactEmail },
+  "home": *[_id == "homePage"][0]{ title, "description": seo.metaDescription },
+  "pages": *[_type == "page" && defined(slug.current) && seo.noIndex != true] | order(title asc){
+    title, "slug": slug.current, "description": seo.metaDescription
+  },
+  "services": *[_type == "service" && defined(slug.current) && seo.noIndex != true] | order(order asc, title asc){
+    title, "slug": slug.current, "description": coalesce(pt::text(excerpt), seo.metaDescription)
+  },
+  "caseStudies": *[_type == "caseStudy" && defined(slug.current) && seo.noIndex != true] | order(order asc, _createdAt desc){
+    title, "slug": slug.current, "description": coalesce(tagline, pt::text(excerpt), seo.metaDescription)
+  }
+}`);

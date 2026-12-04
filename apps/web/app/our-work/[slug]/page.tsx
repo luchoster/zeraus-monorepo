@@ -3,9 +3,13 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import AnimatedButton from "@/components/animation/AnimatedButton";
 import { HeadlineTitle } from "@/components/sections/inner-hero/shared";
+import PageMain from "@/components/layout/PageMain";
 import { RichText, SimpleText } from "@/components/sections/Text";
 import { imageProps } from "@/sanity/image";
-import { buildMetadata, describe } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { absoluteUrl, breadcrumbNode, creativeWorkNode, webPageNode } from "@/lib/jsonld";
+import { buildMetadata, describe, pageTitle, resolveDescription, shareImageUrl } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 import { sanityFetch } from "@/sanity/live";
 import { CASE_STUDY_BY_SLUG_QUERY, CASE_STUDY_SLUGS_QUERY } from "@/sanity/queries";
 
@@ -64,9 +68,40 @@ export default async function CaseStudyDetailPage({
   const dateLabel = data.year ? String(data.year) : null;
   const tags = (data.tags ?? []).filter(Boolean);
   const hasMeta = Boolean(data.client || servicesLabel || industriesLabel || dateLabel);
+  const path = `/our-work/${slug}`;
+  const description = resolveDescription(data.seo, { description: describe(data.excerpt, data.tagline) });
+  const image = shareImageUrl(data.seo, [data.heroImage, data.previewImage]);
 
   return (
-    <main id="mxd-page-content" className="mxd-page-content">
+    <PageMain>
+      <JsonLd
+        nodes={[
+          webPageNode({
+            path,
+            name: data.seo?.metaTitle ?? data.title,
+            description,
+            image,
+            hasBreadcrumb: true,
+            mainEntity: `${absoluteUrl(path)}#work`,
+          }),
+          creativeWorkNode({
+            path,
+            name: data.title,
+            headline: data.tagline,
+            description,
+            image,
+            keywords: tags,
+            year: data.year,
+            client: data.client,
+            sameAs: data.url,
+          }),
+          breadcrumbNode(path, [
+            { name: SITE_NAME, path: "/" },
+            { name: await pageTitle("our-work"), path: "/our-work" },
+            { name: data.title, path },
+          ]),
+        ]}
+      />
       <div className="mxd-section mxd-section-inner-headline padding-default">
         <div className="mxd-container grid-container">
           <div className="mxd-block loading-wrap">
@@ -81,7 +116,7 @@ export default async function CaseStudyDetailPage({
                         className="btn btn-anim btn-line-small btn-muted slide-right-up"
                         href={data.url}
                       >
-                        <i className="ph ph-arrow-up-right" />
+                        <i className="ph ph-arrow-up-right" aria-hidden="true" />
                       </AnimatedButton>
                     </div>
                   ) : null}
@@ -174,19 +209,19 @@ export default async function CaseStudyDetailPage({
                       {data.challenge && (
                         <>
                           <h2 className="anim-uni-in-up">Challenge</h2>
-                          <RichText value={data.challenge} />
+                          <RichText value={data.challenge} headingOffset={1} />
                         </>
                       )}
                       {data.solution && (
                         <>
                           <h2 className="anim-uni-in-up">Solution</h2>
-                          <RichText value={data.solution} />
+                          <RichText value={data.solution} headingOffset={1} />
                         </>
                       )}
                       {data.results && (
                         <>
                           <h2 className="anim-uni-in-up">Results</h2>
-                          <RichText value={data.results} />
+                          <RichText value={data.results} headingOffset={1} />
                         </>
                       )}
                       {data.testimonial?.quote && (
@@ -229,6 +264,6 @@ export default async function CaseStudyDetailPage({
           </div>
         </div>
       </div>
-    </main>
+    </PageMain>
   );
 }

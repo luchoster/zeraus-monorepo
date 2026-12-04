@@ -3,11 +3,12 @@ import "react-toastify/dist/ReactToastify.css";
 import "../public/css/zeraus.css";
 import SiteChrome from "@/components/layout/SiteChrome";
 import SiteFooter from "@/components/footers/SiteFooter";
+import JsonLd from "@/components/seo/JsonLd";
+import { organizationNode, websiteNode } from "@/lib/jsonld";
+import { SITE_URL } from "@/lib/site";
 import { SanityLive, sanityFetch } from "@/sanity/live";
 import { SITE_SETTINGS_QUERY } from "@/sanity/queries";
 import type { Metadata, Viewport } from "next";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://zera.us";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -62,6 +63,15 @@ export default async function RootLayout({
         ? "light"
         : "dark";
   const showThemeToggle = settings?.showThemeToggle !== false;
+  const logo = settings?.logo?.asset;
+  const site = {
+    title: settings?.title,
+    tagline: settings?.tagline,
+    contactEmail: settings?.contactEmail,
+    address: settings?.address,
+    logo: { url: logo?.url, ...logo?.metadata?.dimensions },
+    socialLinks: settings?.socialLinks,
+  };
 
   return (
     <html suppressHydrationWarning lang="en" className="no-touch" {...{ "color-scheme": defaultTheme }}>
@@ -69,6 +79,10 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBootScript(defaultTheme, showThemeToggle) }} />
       </head>
       <body>
+        <a href="#mxd-page-content" className="visually-hidden-focusable zr-skip-link">
+          Skip to content
+        </a>
+        <JsonLd nodes={[organizationNode(site), websiteNode(site)]} />
         <SiteChrome>
           {children}
           <SiteFooter />

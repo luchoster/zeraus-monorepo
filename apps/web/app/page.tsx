@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import PageMain from "@/components/layout/PageMain";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { sanityFetch } from "@/sanity/live";
 import { HOME_PAGE_QUERY } from "@/sanity/queries";
-import { buildMetadata } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbNode, webPageNode } from "@/lib/jsonld";
+import { buildMetadata, resolveDescription, sectionsText, shareImageUrl } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { data } = await sanityFetch({ query: HOME_PAGE_QUERY, stega: false });
-  return buildMetadata({ path: "/", title: data?.title, seo: data?.seo });
+  return buildMetadata({ path: "/", title: data?.title, seo: data?.seo, fallbackText: sectionsText(data?.sections) });
 }
 
 /**
@@ -18,8 +22,22 @@ export default async function HomePage() {
 
   return (
     <>
-      <main id="mxd-page-content" className="mxd-page-content">
-        <SectionRenderer sections={data?.sections} settings={data?.settings ?? null} />
+      <PageMain>
+        {data && (
+          <JsonLd
+            nodes={[
+              webPageNode({
+                path: "/",
+                name: data.seo?.metaTitle ?? data.title,
+                description: resolveDescription(data.seo, { fallbackText: sectionsText(data.sections) }),
+                image: shareImageUrl(data.seo),
+                hasBreadcrumb: true,
+              }),
+              breadcrumbNode("/", [{ name: SITE_NAME, path: "/" }]),
+            ]}
+          />
+        )}
+        <SectionRenderer sections={data?.sections} settings={data?.settings ?? null} title={data?.title} />
         {process.env.NODE_ENV === "development" && !data && (
           <div className="mxd-section" style={{ padding: "160px 40px", textAlign: "center" }}>
             <p className="t-large">Home page could not be read from Sanity.</p>
@@ -33,7 +51,7 @@ export default async function HomePage() {
             <p className="t-large">No sections yet — add them under Website → Home Page in the Studio.</p>
           </div>
         )}
-      </main>
+      </PageMain>
     </>
   );
 }

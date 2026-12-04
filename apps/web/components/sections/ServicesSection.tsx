@@ -3,7 +3,7 @@ import Link from "next/link";
 import RevealText from "@/components/animation/RevealText";
 import { imageProps } from "@/sanity/image";
 import { SimpleText } from "./Text";
-import { sectionAttrs, type SectionOf } from "./types";
+import { Heading, SectionBlock, headingId, headingLevels, type SectionOf } from "./types";
 
 const BG: Record<string, { card: string; opposite: boolean }> = {
   tint: { card: "bg-base-tint", opposite: false },
@@ -27,15 +27,16 @@ const SCALE_IN = ["anim-uni-scale-in-right", "anim-uni-scale-in-left", "anim-uni
 export default function ServicesSection({ section }: { section: SectionOf<"servicesSection"> }) {
   const cards = (section.cards ?? []).filter((c) => c.service);
   if (cards.length === 0) return null;
+  const level = headingLevels(Boolean(section.heading)).item;
 
   return (
-    <div className="mxd-section overflow-hidden padding-pre-title" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section overflow-hidden padding-pre-title">
       <div className="mxd-container grid-container">
         {section.heading && (
           <div className="mxd-block">
             <div className="mxd-section-title">
               <div className="mxd-section-title__title">
-                <RevealText as="h2" className="reveal-type">
+                <RevealText as="h2" id={headingId(section)} className="reveal-type">
                   {section.heading}
                 </RevealText>
               </div>
@@ -58,9 +59,9 @@ export default function ServicesSection({ section }: { section: SectionOf<"servi
                     <div key={card._key} className={`col-12 col-xl-${wide ? 8 : 4} mxd-services-cards-s__item mxd-grid-item ${SCALE_IN[i % SCALE_IN.length]}`}>
                       <div className={`mxd-services-cards-s__inner ${wide ? "justify-between" : "justify-end"} ${theme.card} radius-l padding-4`}>
                         <div className="mxd-services-cards-s__title">
-                          <h3 className={`anim-uni-in-up ${theme.opposite ? "opposite" : ""}`}>
+                          <Heading level={level} look={3} className={`anim-uni-in-up ${theme.opposite ? "opposite" : ""}`}>
                             <Link href={`/services/${s.slug ?? ""}`}>{title}</Link>
-                          </h3>
+                          </Heading>
                         </div>
                         <div className={`mxd-services-cards-s__info ${wide ? "width-50" : ""}`}>
                           {s.tags && s.tags.length > 0 && (
@@ -88,6 +89,6 @@ export default function ServicesSection({ section }: { section: SectionOf<"servi
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

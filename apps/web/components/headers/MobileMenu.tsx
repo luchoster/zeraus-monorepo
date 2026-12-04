@@ -35,9 +35,9 @@ export default function MobileMenu({
   const [isActive, setIsActive] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState(-1);
   const submenuRefs = useRef<(HTMLUListElement | null)[]>([]);
-  const hamburgerBtnRef = useRef<HTMLAnchorElement | null>(null);
+  const hamburgerBtnRef = useRef<HTMLButtonElement | null>(null);
   const menuContainRef = useRef<HTMLDivElement | null>(null);
-  const flipBaseRef = useRef<HTMLDivElement | null>(null);
+  const flipBaseRef = useRef<HTMLSpanElement | null>(null);
 
   const [submenuHeights, setSubmenuHeights] = useState<number[]>([]);
   const handleToggle = () => {
@@ -102,23 +102,24 @@ export default function MobileMenu({
     <nav
       className={`mxd-nav__wrap  ${isActive ? "active_menu" : ""} `}
       data-lenis-prevent=""
+      aria-label="Main menu"
     >
       <div className="mxd-nav__contain loading__fade">
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            handleToggle();
-          }}
-          className={`mxd-nav__hamburger ${isMenuOpen ? "nav-open" : ""}`}
+        <button
+          type="button"
+          onClick={handleToggle}
+          className={`mxd-nav__hamburger zr-btn-reset ${isMenuOpen ? "nav-open" : ""}`}
           ref={hamburgerBtnRef}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mxd-menu"
         >
-          <div className="hamburger__base" ref={flipBaseRef} />
-          <div className="hamburger__line" />
-          <div className="hamburger__line" />
-        </a>
+          <span className="hamburger__base" ref={flipBaseRef} />
+          <span className="hamburger__line" />
+          <span className="hamburger__line" />
+        </button>
       </div>
-      <div className={`mxd-menu__wrapper ${isActive ? "active_menu" : ""} `}>
+      <div id="mxd-menu" className={`mxd-menu__wrapper ${isActive ? "active_menu" : ""} `} inert={!isMenuOpen}>
         <div className="mxd-menu__base" />
         <div className="mxd-menu__contain" ref={menuContainRef}>
           <div className="mxd-menu__inner">
@@ -132,7 +133,7 @@ export default function MobileMenu({
                 </p>
               ) : null}
               <div className="main-menu">
-                <nav className="main-menu__content">
+                <div className="main-menu__content">
                   <ul id="main-menu" className="main-menu__accordion">
                     {menuItems.map((item, index) => (
                       <li
@@ -142,8 +143,11 @@ export default function MobileMenu({
                       >
                         {item.submenu ? (
                           <>
-                            <div
-                              className="main-menu__toggle"
+                            <button
+                              type="button"
+                              className="main-menu__toggle zr-btn-reset"
+                              aria-expanded={activeSubmenu === index}
+                              aria-controls={`main-menu-submenu-${index}`}
                               onClick={() =>
                                 setActiveSubmenu((pre) =>
                                   pre == index ? -1 : index,
@@ -160,12 +164,15 @@ export default function MobileMenu({
                                 width={20}
                                 height={20}
                                 viewBox="0 0 20 20"
+                                aria-hidden="true"
                               >
                                 <path d="M19.6,9.6h-3.9c-.4,0-1.8-.2-1.8-.2-.6,0-1.1-.2-1.6-.6-.5-.3-.9-.8-1.2-1.2-.3-.4-.4-.9-.5-1.4,0,0,0-1.1-.2-1.5V.4c0-.2-.2-.4-.4-.4s-.4.2-.4.4v4.4c0,.4-.2,1.5-.2,1.5,0,.5-.2,1-.5,1.4-.3.5-.7.9-1.2,1.2s-1,.5-1.6.6c0,0-1.2,0-1.7.2H.4c-.2,0-.4.2-.4.4s.2.4.4.4h4.1c.4,0,1.7.2,1.7.2.6,0,1.1.2,1.6.6.4.3.8.7,1.1,1.1.3.5.5,1,.6,1.6,0,0,0,1.3.2,1.7v4.1c0,.2.2.4.4.4s.4-.2.4-.4v-4.1c0-.4.2-1.7.2-1.7,0-.6.2-1.1.6-1.6.3-.4.7-.8,1.1-1.1.5-.3,1-.5,1.6-.6,0,0,1.3,0,1.8-.2h3.9c.2,0,.4-.2.4-.4s-.2-.4-.4-.4Z" />
                               </svg>
-                            </div>
+                            </button>
                             <ul
+                              id={`main-menu-submenu-${index}`}
                               className="submenu"
+                              inert={activeSubmenu !== index}
                               style={{
                                 height:
                                   activeSubmenu === index
@@ -201,7 +208,7 @@ export default function MobileMenu({
                       </li>
                     ))}
                   </ul>
-                </nav>
+                </div>
               </div>
             </div>
             {(promoCaption || hasPromoMedia) && (
@@ -244,7 +251,7 @@ export default function MobileMenu({
             >
               <p className="t-xsmall">{year} </p>
               <p className="t-xsmall">
-                <i className="ph ph-copyright" />
+                <i className="ph ph-copyright" aria-hidden="true" />
                 {rights}
               </p>
             </div>

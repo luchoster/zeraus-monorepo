@@ -1,7 +1,7 @@
 import RevealText from "@/components/animation/RevealText";
 import { CmsButton } from "./CmsLink";
 import { SimpleText } from "./Text";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type SectionOf } from "./types";
 
 function List({ items }: { items?: string[] | null }) {
   if (!items?.length) return null;
@@ -20,17 +20,19 @@ function List({ items }: { items?: string[] | null }) {
 
 export default function AboutSection({ section }: { section: SectionOf<"aboutSection"> }) {
   return (
-    <div className="mxd-section padding-default" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section padding-default">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="container-fluid px-0">
             <div className="row gx-0">
               <div className="col-12 col-xl-5 mxd-grid-item no-margin">
-                <div className="mxd-block__name">
-                  <RevealText as="h2" className="reveal-type anim-uni-in-up">
-                    {section.heading}
-                  </RevealText>
-                </div>
+                {section.heading && (
+                  <div className="mxd-block__name">
+                    <RevealText as="h2" id={headingId(section)} className="reveal-type anim-uni-in-up">
+                      {section.heading}
+                    </RevealText>
+                  </div>
+                )}
               </div>
               <div className="col-12 col-xl-6 mxd-grid-item no-margin">
                 <div className="mxd-block__content">
@@ -58,6 +60,6 @@ export default function AboutSection({ section }: { section: SectionOf<"aboutSec
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

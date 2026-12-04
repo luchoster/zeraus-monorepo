@@ -60,7 +60,7 @@ export default function Header1({
           href={ctaHref}
           target={ctaTarget}
         >
-          <i className="ph-bold ph-arrow-up-right" />
+          <i className="ph-bold ph-arrow-up-right" aria-hidden="true" />
         </AnimatedButton>
       </div>
     </header>

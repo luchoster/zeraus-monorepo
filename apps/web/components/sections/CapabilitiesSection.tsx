@@ -5,15 +5,16 @@ import { useState } from "react";
 import RevealText from "@/components/animation/RevealText";
 import { imageProps } from "@/sanity/image";
 import { CmsButton } from "./CmsLink";
-import { sectionAttrs, type SectionOf } from "./types";
+import { Heading, SectionBlock, headingId, headingLevels, type SectionOf } from "./types";
 
 export default function CapabilitiesSection({ section }: { section: SectionOf<"capabilitiesSection"> }) {
   const [hover, setHover] = useState<{ index: number | null; x: number }>({ index: null, x: 0 });
   const services = (section.services ?? []).filter(Boolean);
   if (services.length === 0) return null;
+  const level = headingLevels(Boolean(section.heading)).item;
 
   return (
-    <div className="mxd-section overflow-hidden padding-grid-pre-pinned" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section overflow-hidden padding-grid-pre-pinned">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="mxd-section-title">
@@ -21,9 +22,11 @@ export default function CapabilitiesSection({ section }: { section: SectionOf<"c
               <div className="row g-0">
                 <div className="col-12 col-xl-6 mxd-grid-item no-margin">
                   <div className="mxd-section-title__hrtitle">
-                    <RevealText as="h2" className="reveal-type">
-                      {section.heading}
-                    </RevealText>
+                    {section.heading && (
+                      <RevealText as="h2" id={headingId(section)} className="reveal-type">
+                        {section.heading}
+                      </RevealText>
+                    )}
                   </div>
                 </div>
                 <div className="col-12 col-xl-3 mxd-grid-item no-margin" />
@@ -75,9 +78,9 @@ export default function CapabilitiesSection({ section }: { section: SectionOf<"c
                           </div>
                         )}
                         <div className="mxd-cpb-list__content anim-uni-in-up">
-                          <h6 className="mxd-cpb-list__title">
+                          <Heading level={level} look={6} className="mxd-cpb-list__title">
                             <Link href={`/services/${s.slug ?? ""}`}>{s.title}</Link>
-                          </h6>
+                          </Heading>
                           <div className="mxd-cpb-list__num">
                             <span>/ {String(idx + 1).padStart(2, "0")}</span>
                           </div>
@@ -97,6 +100,6 @@ export default function CapabilitiesSection({ section }: { section: SectionOf<"c
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

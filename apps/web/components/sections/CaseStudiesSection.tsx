@@ -5,7 +5,7 @@ import { backgroundUrl, previewImagePositionCss, urlFor, type QueriedImage } fro
 import { CmsButton } from "./CmsLink";
 import { SimpleText } from "./Text";
 import StackCards from "@/components/animation/StackCards";
-import { sectionAttrs, type SectionOf } from "./types";
+import { Heading, SectionBlock, headingId, headingLevels, type SectionOf } from "./types";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 
 type CaseStudiesSectionData = SectionOf<"caseStudiesSection">;
@@ -41,7 +41,7 @@ function stackSrc(image: QueriedImage, width: number) {
 }
 
 
-function StackCard({ project, index }: { project: CaseStudyCard; index: number }) {
+function StackCard({ project, index, level }: { project: CaseStudyCard; index: number; level: number }) {
   const image = project.previewImage as QueriedImage;
   const position = previewImagePositionCss(project.previewImagePosition, image);
   const asset = image?.asset;
@@ -82,10 +82,10 @@ function StackCard({ project, index }: { project: CaseStudyCard; index: number }
         </div>
       )}
       <div className="mxd-projects-stack__title">
-        <h3 id={titleId} className="work-stack__title">
+        <Heading level={level} look={3} id={titleId} className="work-stack__title">
           {project.title}
           {project.tagline ? <span className="work-stack__tagline"> {project.tagline}</span> : null}
-        </h3>
+        </Heading>
       </div>
       {tags.length > 0 && (
         <div id={tagsId} className="mxd-projects-stack__tags">
@@ -101,8 +101,9 @@ function StackCard({ project, index }: { project: CaseStudyCard; index: number }
 }
 
 function StackLayout({ section, items }: { section: CaseStudiesSectionData; items: CaseStudyCard[] }) {
+  const level = headingLevels(Boolean(section.heading)).item;
   return (
-    <div className="work-stack" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="work-stack">
       <div className="mxd-section padding-pre-grid mobile-grid-title">
         <div className="mxd-container grid-container">
           <div className="mxd-block">
@@ -111,9 +112,11 @@ function StackLayout({ section, items }: { section: CaseStudiesSectionData; item
                 <div className="row g-0">
                   <div className="col-12 col-xl-6 mxd-grid-item no-margin">
                     <div className="mxd-section-title__title">
-                      <RevealText as="h2" className="reveal-type">
-                        {section.heading}
-                      </RevealText>
+                      {section.heading && (
+                        <RevealText as="h2" id={headingId(section)} className="reveal-type">
+                          {section.heading}
+                        </RevealText>
+                      )}
                     </div>
                   </div>
                   {section.description && (
@@ -142,20 +145,20 @@ function StackLayout({ section, items }: { section: CaseStudiesSectionData; item
             <div className="content__block">
               <StackCards stackName="projects-stack" className="stack-wrapper" label={section.heading ?? undefined}>
                 {items.map((project, index) => (
-                  <StackCard key={project._id} project={project} index={index} />
+                  <StackCard key={project._id} project={project} index={index} level={level} />
                 ))}
               </StackCards>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }
 
 function PinnedLayout({ section, items }: { section: CaseStudiesSectionData; items: CaseStudyCard[] }) {
   return (
-    <div className="mxd-section padding-pre-grid mobile-grid-title" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section padding-pre-grid mobile-grid-title">
       <div className="mxd-container grid-container">
         <div className="mxd-block">
           <div className="mxd-pinned-projects">
@@ -168,9 +171,11 @@ function PinnedLayout({ section, items }: { section: CaseStudiesSectionData; ite
                         <div className="row g-0">
                           <div className="col-12 mxd-grid-item no-margin">
                             <div className="mxd-section-title__title">
-                              <RevealText as="h2" className="reveal-type">
-                                {section.heading}
-                              </RevealText>
+                              {section.heading && (
+                                <RevealText as="h2" id={headingId(section)} className="reveal-type">
+                                  {section.heading}
+                                </RevealText>
+                              )}
                             </div>
                           </div>
                           {section.description && (
@@ -200,7 +205,7 @@ function PinnedLayout({ section, items }: { section: CaseStudiesSectionData; ite
                       const position = previewImagePositionCss(p.previewImagePosition, p.previewImage as QueriedImage);
                       return (
                         <div key={p._id} className="mxd-project-item">
-                          <Link className="mxd-project-item__media anim-uni-in-up" href={href}>
+                          <Link className="mxd-project-item__media anim-uni-in-up" href={href} aria-label={p.title ?? undefined}>
                             {bg ? (
                               <BackgroundParallax
                                 as="img"
@@ -239,6 +244,6 @@ function PinnedLayout({ section, items }: { section: CaseStudiesSectionData; ite
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import RevealText from "@/components/animation/RevealText";
 import { backgroundUrl, imageProps } from "@/sanity/image";
 import { CmsButton } from "./CmsLink";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, type SectionOf } from "./types";
 
 export default function CtaSection({ section }: { section: SectionOf<"ctaSection"> }) {
   const icon = imageProps(section.icon, 300, { alt: "" });
@@ -10,7 +10,7 @@ export default function CtaSection({ section }: { section: SectionOf<"ctaSection
   const images = (section.images ?? []).map((img) => imageProps(img, 800)).filter(Boolean) as NonNullable<ReturnType<typeof imageProps>>[];
 
   return (
-    <div className="mxd-section overflow-hidden" {...sectionAttrs(section)}>
+    <SectionBlock section={section} className="mxd-section overflow-hidden">
       <div className="mxd-container">
         <div className="mxd-block">
           <div className="mxd-promo">
@@ -44,6 +44,6 @@ export default function CtaSection({ section }: { section: SectionOf<"ctaSection
           </div>
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

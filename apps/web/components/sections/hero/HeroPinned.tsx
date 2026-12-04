@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { imageProps, previewImagePositionCss, type QueriedImage } from "@/sanity/image";
-import { sectionAttrs } from "../types";
-import { RotatingButton, Star60, Star80, ValueLists, WordMarquee, ctaHref, heroImages, type HeroData } from "./shared";
+import { SectionBlock } from "../types";
+import { HeroTitle, RotatingButton, Star60, Star80, ValueLists, WordMarquee, ctaHref, heroImages, type HeroProps } from "./shared";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,8 +22,8 @@ const SLOTS = [
 ];
 
 /** Rayo hero 02 — pinned fullscreen caption + marquee with a scrolling case-study wall. */
-export default function HeroPinned({ section }: { section: HeroData }) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
+export default function HeroPinned({ section, level }: HeroProps) {
+  const rootRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!rootRef.current) return;
@@ -43,13 +43,20 @@ export default function HeroPinned({ section }: { section: HeroData }) {
   }, []);
 
   const [captionA, ...captionRest] = (section.caption ?? "").split("\n");
+  // This layout has no visible headline, so the page heading is read from the title or caption.
+  const title = (section.title ?? section.caption ?? "").replace(/\n/g, " ").trim();
   const floating = heroImages(section.media, 700)[0];
   const marqueeItems = section.marqueeItems?.length ? section.marqueeItems : captionA ? [captionA] : [];
   const studies = (section.caseStudies ?? []).slice(0, SLOTS.length);
   const rows = [1, 2, 3].map((r) => SLOTS.map((s, i) => ({ ...s, i })).filter((s) => s.row === r && studies[s.i]));
 
   return (
-    <div className="mxd-section" ref={rootRef} {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(title)} className="mxd-section" ref={rootRef}>
+      {title && (
+        <HeroTitle section={section} level={level} className="visually-hidden">
+          {title}
+        </HeroTitle>
+      )}
       <div className="mxd-hero-02 mxd-pinned-fullscreen">
         <div className="mxd-pinned-fullscreen__static hero-02-fade-out-scroll loading-wrap">
           <div className="hero-02-static__tl-trigger" />
@@ -110,7 +117,7 @@ export default function HeroPinned({ section }: { section: HeroData }) {
                     const img = imageProps(cs.previewImage, slot.w, { alt: cs.title ?? "" });
                     const position = previewImagePositionCss(cs.previewImagePosition, cs.previewImage as QueriedImage);
                     return (
-                      <Link key={cs._id} href={`/our-work/${cs.slug ?? ""}`} className={slot.wrap}>
+                      <Link key={cs._id} href={`/our-work/${cs.slug ?? ""}`} className={slot.wrap} aria-label={cs.title ?? undefined}>
                         <div className={`mxd-hero-02-image__inner ${slot.inner} anim-uni-in-up`}>
                           {img && <Image {...img} sizes="(max-width: 768px) 60vw, 30vw" style={{ objectPosition: position, ["--preview-position" as string]: position }} />}
                           <div className="mxd-preview-hover">
@@ -134,6 +141,6 @@ export default function HeroPinned({ section }: { section: HeroData }) {
         </div>
         <div className="mxd-pinned-fullscreen__tl-trigger" />
       </div>
-    </div>
+    </SectionBlock>
   );
 }

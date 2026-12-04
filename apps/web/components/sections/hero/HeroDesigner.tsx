@@ -4,15 +4,15 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import VideoModalButton from "@/components/common/VideoModalButton";
-import { Lines, sectionAttrs } from "../types";
+import { Lines, SectionBlock } from "../types";
 import { SimpleText } from "../Text";
-import { HeroVideo, Mark, heroImages, type HeroData } from "./shared";
+import { HeroTitle, HeroVideo, Mark, heroImages, type HeroProps } from "./shared";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /** Rayo hero 08 — rotating image behind a headline, status mark, description, video card. */
-export default function HeroDesigner({ section }: { section: HeroData }) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
+export default function HeroDesigner({ section, level }: HeroProps) {
+  const rootRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!rootRef.current) return;
@@ -32,7 +32,7 @@ export default function HeroDesigner({ section }: { section: HeroData }) {
   const hasVideo = Boolean(section.dividerVideo?.video || section.dividerVideo?.poster);
 
   return (
-    <div className="mxd-section" ref={rootRef} {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.title)} className="mxd-section" ref={rootRef}>
       <div className="mxd-hero-08">
         <div className="mxd-hero-08__wrap loading-wrap">
           <div className="mxd-hero-08__center">
@@ -44,9 +44,9 @@ export default function HeroDesigner({ section }: { section: HeroData }) {
                   </div>
                 )}
                 <div className="hero-08-headline__title hero-08-slide-out-scroll loading__item">
-                  <h1>
+                  <HeroTitle section={section} level={level}>
                     <Lines text={section.title} />
-                  </h1>
+                  </HeroTitle>
                 </div>
               </div>
             </div>
@@ -74,6 +74,6 @@ export default function HeroDesigner({ section }: { section: HeroData }) {
           <div className="mxd-hero-08__tl-trigger" />
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

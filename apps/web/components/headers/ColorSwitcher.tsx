@@ -47,11 +47,12 @@ export default function ThemeSwitcherButton({
       className="mxd-color-switcher"
       type="button"
       role="switch"
-      aria-label="light/dark mode"
+      aria-label="Dark mode"
       aria-checked={colorScheme === "dark"}
       onClick={handleColorSwitch}
     >
       <i
+        aria-hidden="true"
         className={
           colorScheme === "dark"
             ? "ph-bold ph-sun-horizon"

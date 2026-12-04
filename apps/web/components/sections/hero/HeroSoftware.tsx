@@ -2,16 +2,16 @@ import Image from "next/image";
 import VelocityMarquee from "@/components/animation/VelocityMarquee";
 import VideoParallax from "@/components/animation/VideoParallax";
 import { imageProps } from "@/sanity/image";
-import { Lines, Wordmark, sectionAttrs, type PageSettings } from "../types";
-import { IDLE_CLASS, type HeroData } from "./shared";
+import { Lines, Wordmark, SectionBlock, type PageSettings } from "../types";
+import { HeroTitle, IDLE_CLASS, type HeroProps } from "./shared";
 
 /** Rayo hero 03 — the software-development-company layout. */
-export default function HeroSoftware({ section, settings }: { section: HeroData; settings: PageSettings }) {
+export default function HeroSoftware({ section, level, settings }: HeroProps & { settings: PageSettings }) {
   const wordmark = section.wordmark || settings?.wordmark || settings?.title || "zera.us";
   const media = section.media ?? [];
 
   return (
-    <div className="mxd-section mxd-hero-section padding-grid-pre-mtext" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled className="mxd-section mxd-hero-section padding-grid-pre-mtext">
       <div className="mxd-hero-03">
         <div className="mxd-hero-03__wrap loading-wrap">
           <div className="mxd-hero-03__top">
@@ -47,11 +47,11 @@ export default function HeroSoftware({ section, settings }: { section: HeroData;
               <p className="hero-03-headline__caption loading__item">
                 <Lines text={section.caption} />
               </p>
-              <h1 className="hero-03-headline__title loading__item">
+              <HeroTitle section={section} level={level} className="hero-03-headline__title loading__item">
                 <span className="zr-hero-wordmark">
                   <Wordmark text={wordmark} />
                 </span>
-              </h1>
+              </HeroTitle>
             </div>
           </div>
           {(section.dividerVideo?.video || section.dividerVideo?.poster) && (
@@ -72,6 +72,6 @@ export default function HeroSoftware({ section, settings }: { section: HeroData;
           )}
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

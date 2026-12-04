@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Eyebrow, HeadlineTitle } from "@/components/sections/inner-hero/shared";
+import PageMain from "@/components/layout/PageMain";
 import { RichText, SimpleText } from "@/components/sections/Text";
 import { imageProps } from "@/sanity/image";
-import { buildMetadata, describe } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { absoluteUrl, breadcrumbNode, serviceNode, webPageNode } from "@/lib/jsonld";
+import { buildMetadata, describe, pageTitle, resolveDescription, shareImageUrl } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 import { sanityFetch } from "@/sanity/live";
 import { SERVICE_BY_SLUG_QUERY, SERVICE_SLUGS_QUERY } from "@/sanity/queries";
 
@@ -56,9 +60,30 @@ export default async function ServiceDetailPage({
 
   const hero = data.showIllustrationOnPage ? imageProps(data.illustration, 1400) : null;
   const eyebrow = data.shortTitle || data.tags?.[0] || "Service";
+  const path = `/services/${slug}`;
+  const description = resolveDescription(data.seo, { description: describe(data.excerpt) });
+  const image = shareImageUrl(data.seo, [data.cardImage, data.illustration, data.hoverImage]);
 
   return (
-    <main id="mxd-page-content" className="mxd-page-content">
+    <PageMain>
+      <JsonLd
+        nodes={[
+          webPageNode({
+            path,
+            name: data.seo?.metaTitle ?? data.title,
+            description,
+            image,
+            hasBreadcrumb: true,
+            mainEntity: `${absoluteUrl(path)}#service`,
+          }),
+          serviceNode({ path, name: data.title, description, image, category: data.tags }),
+          breadcrumbNode(path, [
+            { name: SITE_NAME, path: "/" },
+            { name: await pageTitle("services"), path: "/services" },
+            { name: data.title, path },
+          ]),
+        ]}
+      />
       <div className="mxd-section mxd-section-inner-headline padding-s-headline-pre-grid">
         <div className="mxd-container grid-container">
           <div className="mxd-block loading-wrap">
@@ -115,6 +140,6 @@ export default async function ServiceDetailPage({
           </div>
         </div>
       </div>
-    </main>
+    </PageMain>
   );
 }

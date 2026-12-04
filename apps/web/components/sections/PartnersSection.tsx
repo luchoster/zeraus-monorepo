@@ -2,7 +2,7 @@ import Image from "next/image";
 import RevealText from "@/components/animation/RevealText";
 import VelocityMarquee from "@/components/animation/VelocityMarquee";
 import { imageProps } from "@/sanity/image";
-import { sectionAttrs, type SectionOf } from "./types";
+import { SectionBlock, headingId, type SectionOf } from "./types";
 
 type Partner = NonNullable<SectionOf<"partnersSection">["partners"]>[number];
 
@@ -14,7 +14,7 @@ function Row({ items, direction }: { items: Partner[]; direction: "left" | "righ
         if (!logo) return null;
         const inner = <Image {...logo} sizes="200px" />;
         return p.url ? (
-          <a key={p._id} className="marquee__item item-partners" href={p.url} target="_blank" rel="noopener noreferrer">
+          <a key={p._id} className="marquee__item item-partners" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name ?? undefined}>
             {inner}
           </a>
         ) : (
@@ -36,13 +36,13 @@ export default function PartnersSection({ section }: { section: SectionOf<"partn
   const bottom = partners.slice(split);
 
   return (
-    <div className="mxd-section padding-pre-title" {...sectionAttrs(section)}>
+    <SectionBlock section={section} labelled={Boolean(section.heading)} className="mxd-section padding-pre-title">
       {section.heading && (
         <div className="mxd-container grid-container">
           <div className="mxd-block">
             <div className="mxd-section-title">
               <div className="mxd-section-title__title">
-                <RevealText as="h2" className="reveal-type">
+                <RevealText as="h2" id={headingId(section)} className="reveal-type">
                   {section.heading}
                 </RevealText>
               </div>
@@ -56,6 +56,6 @@ export default function PartnersSection({ section }: { section: SectionOf<"partn
           {bottom.length > 0 && <Row items={bottom} direction="right" />}
         </div>
       </div>
-    </div>
+    </SectionBlock>
   );
 }

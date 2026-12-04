@@ -14,6 +14,7 @@ export default function VideoModal({ videoSrc, open, setOpen }: Props) {
     <Modal
       isOpen={open}
       onRequestClose={() => setOpen(false)}
+      contentLabel="Video player"
       className="videoModal__content"
       overlayClassName="videoModal__overlay"
       bodyOpenClassName="videoModal__bodyOpen" // <— body scroll lock

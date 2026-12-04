@@ -146,6 +146,8 @@ export const PAGE_BY_SLUG_QUERY = defineQuery(/* groq */ `*[_type == "page" && s
   "settings": *[_id == "siteSettings"][0]{ wordmark, title, headerCta ${LINK}, socialLinks[]{ _key, platform, label, url } }
 }`);
 
+export const PAGE_TITLE_QUERY = defineQuery(/* groq */ `*[_type == "page" && slug.current == $slug][0].title`);
+
 export const PAGE_SLUGS_QUERY = defineQuery(/* groq */ `*[_type == "page" && defined(slug.current)]{ "slug": slug.current }`);
 
 export const SERVICE_BY_SLUG_QUERY = defineQuery(/* groq */ `*[_type == "service" && slug.current == $slug][0]{
